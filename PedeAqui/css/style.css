@@ -1,0 +1,1799 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap');
+/* =========================================
+   1. IDENTIDADE VISUAL
+========================================= */
+
+:root {
+    --primaria: #D65C70;
+    --primaria-escura: #B94157;
+    --rosa-suave: #FCE4E8;
+    --fundo: #FFF8F3;
+    --branco: #FFFFFF;
+    --texto: #453237;
+    --texto-secundario: #8B747A;
+    --borda: #EEDDE0;
+    --verde: #438B69;
+
+    --sombra: 0 4px 18px rgba(111, 55, 65, 0.07);
+    --sombra-media: 0 8px 30px rgba(111, 55, 65, 0.12);
+
+    --raio: 18px;
+    --transicao: 0.2s ease;
+}
+
+
+/* =========================================
+   2. CONFIGURAÇÕES GERAIS
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+    font-size: 14px;
+    min-height: 100vh;
+    padding-bottom: 110px;
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    transition: var(--transicao);
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--primaria);
+    outline-offset: 3px;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+    object-fit: cover;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body:has(dialog[open]) {
+    overflow: hidden;
+}
+
+::selection {
+    background: var(--rosa-suave);
+    color: var(--primaria-escura);
+}
+
+
+/* =========================================
+   3. CABEÇALHO
+========================================= */
+
+.cabecalho {
+    background: var(--branco);
+    border-bottom: 1px solid var(--borda);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.cabecalho-conteudo {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.identidade {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: linear-gradient(
+        135deg, #E98B98, var(--primaria)
+    );
+
+    border-radius: 15px;
+    color: var(--branco);
+    font-size: 25px;
+    font-weight: 700;
+
+    box-shadow: 0 4px 12px rgba(214, 92, 112, 0.25);
+}
+
+.identidade h1 {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.subtitulo {
+    font-size: 11px;
+    color: var(--texto-secundario);
+}
+
+.identificacao-mesa {
+    background: var(--rosa-suave);
+    color: var(--primaria-escura);
+    border-radius: 12px;
+    padding: 10px 15px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.identificacao-mesa strong {
+    font-weight: 700;
+}
+
+
+/* =========================================
+   4. CONTEÚDO PRINCIPAL
+========================================= */
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+
+/* =========================================
+   5. BOAS-VINDAS
+========================================= */
+
+.boas-vindas {
+    position: relative;
+    overflow: hidden;
+
+    padding: 32px;
+    margin-bottom: 24px;
+
+    background: linear-gradient(
+        120deg,
+        #FCE4E8,
+        #FFF0E7
+    );
+
+    border: 1px solid #F6DCE1;
+    border-radius: 24px;
+}
+
+.boas-vindas::after {
+    content: "";
+    position: absolute;
+
+    width: 220px;
+    height: 220px;
+
+    right: -70px;
+    bottom: -110px;
+
+    border: 35px solid rgba(214, 92, 112, 0.07);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.etiqueta {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--primaria-escura);
+}
+
+.boas-vindas h2 {
+    font-size: clamp(23px, 4vw, 34px);
+    line-height: 1.3;
+    font-weight: 700;
+    margin-top: 10px;
+    margin-bottom: 8px;
+    letter-spacing: -0.8px;
+}
+
+.boas-vindas p {
+    color: var(--texto-secundario);
+    font-size: 13px;
+    max-width: 400px;
+}
+
+
+/* =========================================
+   6. BARRA DE PESQUISA
+========================================= */
+
+.campo-pesquisa {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 15px;
+
+    padding: 15px 18px;
+    margin-bottom: 20px;
+
+    box-shadow: var(--sombra);
+    transition: var(--transicao);
+}
+
+.campo-pesquisa:focus-within {
+    border-color: var(--primaria);
+    box-shadow: 0 0 0 3px rgba(214, 92, 112, 0.10);
+}
+
+.campo-pesquisa svg {
+    color: var(--primaria);
+    flex-shrink: 0;
+}
+
+.campo-pesquisa input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--texto);
+    font-size: 13px;
+}
+
+.campo-pesquisa input:focus-visible {
+    outline: none;
+}
+
+.campo-pesquisa input::placeholder {
+    color: #A59297;
+}
+
+
+/* =========================================
+   7. CATEGORIAS
+========================================= */
+
+.categorias {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    padding: 3px 2px 8px;
+    margin-bottom: 24px;
+}
+
+.categorias::-webkit-scrollbar {
+    display: none;
+}
+
+.categoria {
+    flex-shrink: 0;
+
+    padding: 11px 22px;
+    border-radius: 30px;
+
+    background: var(--branco);
+    color: var(--texto-secundario);
+    border: 1px solid var(--borda);
+
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.categoria:hover {
+    background: var(--rosa-suave);
+    color: var(--primaria-escura);
+}
+
+.categoria.ativa {
+    background: var(--primaria-escura);
+    border-color: var(--primaria-escura);
+    color: var(--branco);
+
+    box-shadow: 0 4px 10px rgba(185, 65, 87, 0.20);
+}
+
+
+/* =========================================
+   8. CARDÁPIO
+========================================= */
+
+.titulo-secao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.titulo-secao h2 {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+#contador-produtos {
+    font-size: 12px;
+    color: var(--texto-secundario);
+}
+
+.lista-produtos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+
+/* =========================================
+   9. CARTÕES DOS PRODUTOS
+========================================= */
+
+.produto-card {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+
+    padding: 12px;
+    box-shadow: var(--sombra);
+
+    cursor: pointer;
+    transition: var(--transicao);
+}
+
+.produto-card:hover {
+    border-color: #E7B1BA;
+    box-shadow: var(--sombra-media);
+    transform: translateY(-2px);
+}
+
+.produto-imagem {
+    width: 125px;
+    min-height: 125px;
+    flex-shrink: 0;
+
+    border-radius: 13px;
+    background: var(--rosa-suave);
+    object-fit: cover;
+}
+
+.produto-info {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 4px 0;
+}
+
+.produto-info h3 {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 5px;
+}
+
+.produto-descricao {
+    font-size: 11px;
+    color: var(--texto-secundario);
+    line-height: 1.6;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.produto-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+.preco,
+.produto-preco {
+    color: var(--primaria-escura);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.botao-adicionar {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    background: var(--rosa-suave);
+    color: var(--primaria-escura);
+
+    border-radius: 12px;
+    font-size: 24px;
+    font-weight: 500;
+}
+
+.botao-adicionar:hover {
+    background: var(--primaria-escura);
+    color: var(--branco);
+}
+
+
+/* =========================================
+   10. ESTADO VAZIO
+========================================= */
+
+.estado-vazio {
+    text-align: center;
+    padding: 55px 20px;
+    color: var(--texto-secundario);
+}
+
+.estado-vazio h3 {
+    font-size: 17px;
+    color: var(--texto);
+    margin-bottom: 8px;
+}
+
+
+/* =========================================
+   11. BARRA INFERIOR DA COMANDA
+========================================= */
+
+.barra-comanda {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    z-index: 30;
+
+    background: rgba(255, 248, 243, 0.95);
+    backdrop-filter: blur(12px);
+
+    border-top: 1px solid var(--borda);
+    padding: 14px 24px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+
+    animation: subir 0.3s ease;
+}
+
+.botao-comanda {
+    max-width: 1052px;
+    width: 100%;
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 16px 24px;
+    border-radius: 16px;
+
+    background: var(--primaria-escura);
+    color: var(--branco);
+
+    box-shadow: 0 5px 18px rgba(185, 65, 87, 0.25);
+}
+
+.botao-comanda:hover {
+    background: #A6364A;
+}
+
+.resumo-comanda {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.resumo-comanda span {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.resumo-comanda small {
+    font-size: 11px;
+    opacity: 0.85;
+}
+
+#total-comanda {
+    font-size: 18px;
+}
+
+
+/* =========================================
+   12. MODAIS
+========================================= */
+
+dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: calc(100% - 32px);
+    max-width: 480px;
+    max-height: 90dvh;
+
+    background: var(--branco);
+    color: var(--texto);
+    border: none;
+    border-radius: 24px;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    box-shadow: 0 20px 70px rgba(69, 50, 55, 0.25);
+}
+
+dialog[open] {
+    animation: aparecer 0.25s ease;
+}
+
+dialog::backdrop {
+    background: rgba(45, 25, 32, 0.50);
+    backdrop-filter: blur(4px);
+}
+
+.modal-conteudo {
+    position: relative;
+}
+
+.botao-fechar {
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background: var(--branco);
+    color: var(--texto);
+
+    font-size: 25px;
+    box-shadow: var(--sombra);
+}
+
+.modal-produto .botao-fechar {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+}
+
+.botao-fechar:hover {
+    background: var(--rosa-suave);
+    color: var(--primaria-escura);
+}
+
+.modal-imagem {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    background: var(--rosa-suave);
+}
+
+.modal-informacoes {
+    padding: 24px;
+}
+
+.modal-informacoes h2 {
+    font-size: 24px;
+    line-height: 1.3;
+    margin: 7px 0 10px;
+}
+
+#modal-descricao {
+    color: var(--texto-secundario);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+}
+
+#modal-preco {
+    font-size: 24px;
+}
+
+
+/* =========================================
+   13. PERSONALIZAÇÃO DO PRODUTO
+========================================= */
+
+.personalizacao {
+    border-top: 1px solid var(--borda);
+    padding-top: 20px;
+    margin-top: 20px;
+}
+
+.personalizacao h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.personalizacao p {
+    font-size: 12px;
+    color: var(--texto-secundario);
+    margin-bottom: 14px;
+}
+
+#opcoes-personalizacao {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.opcao-personalizacao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 13px;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+.opcao-personalizacao:has(input:checked) {
+    background: var(--rosa-suave);
+    border-color: var(--primaria);
+}
+
+.opcao-personalizacao input {
+    accent-color: var(--primaria-escura);
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+
+/* =========================================
+   14. OBSERVAÇÕES PARA A COZINHA
+========================================= */
+
+.observacoes {
+    margin-top: 22px;
+}
+
+.observacoes label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.observacoes textarea {
+    display: block;
+    width: 100%;
+    min-height: 90px;
+
+    padding: 14px;
+    resize: vertical;
+
+    background: #FFFAF8;
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+
+    font-size: 13px;
+    line-height: 1.6;
+
+    outline: none;
+    transition: var(--transicao);
+}
+
+.observacoes textarea:focus {
+    border-color: var(--primaria);
+    box-shadow: 0 0 0 3px rgba(214, 92, 112, 0.10);
+}
+
+.observacoes textarea::placeholder {
+    color: #A59297;
+}
+
+#contador-observacao {
+    display: block;
+    text-align: right;
+    font-size: 10px;
+    color: var(--texto-secundario);
+    margin-top: 5px;
+}
+
+
+/* =========================================
+   15. CONTROLE DE QUANTIDADE
+========================================= */
+
+.controle-quantidade {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin: 22px 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--borda);
+}
+
+.controle-quantidade > span {
+    font-weight: 600;
+}
+
+.seletor-quantidade {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.seletor-quantidade button {
+    width: 38px;
+    height: 38px;
+
+    border-radius: 11px;
+    background: var(--rosa-suave);
+    color: var(--primaria-escura);
+
+    font-size: 22px;
+}
+
+.seletor-quantidade button:hover {
+    background: var(--primaria-escura);
+    color: var(--branco);
+}
+
+#quantidade-produto {
+    min-width: 20px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   16. BOTÕES PRINCIPAIS
+========================================= */
+
+.botao-primario {
+    width: 100%;
+    min-height: 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 15px 18px;
+    border-radius: 13px;
+
+    background: var(--primaria-escura);
+    color: var(--branco);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    box-shadow: 0 4px 14px rgba(185, 65, 87, 0.18);
+}
+
+.botao-primario:hover {
+    background: #A6364A;
+}
+
+#adicionar-produto {
+    justify-content: space-between;
+}
+
+
+/* =========================================
+   17. MODAL DA COMANDA
+========================================= */
+
+.modal-comanda .modal-conteudo {
+    padding: 24px;
+}
+
+.titulo-modal {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 10px;
+}
+
+.titulo-modal h2 {
+    font-size: 22px;
+}
+
+.modal-comanda p {
+    font-size: 13px;
+    color: var(--texto-secundario);
+}
+
+#itens-comanda {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.item-comanda {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 12px;
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+}
+
+.item-comanda img {
+    width: 65px;
+    height: 65px;
+    border-radius: 10px;
+}
+
+.item-comanda-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-comanda-info h3 {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.item-comanda-observacao {
+    font-size: 11px;
+    color: var(--primaria-escura);
+    overflow-wrap: anywhere;
+}
+
+.item-comanda-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.botao-editar,
+.botao-remover {
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--rosa-suave);
+    color: var(--primaria-escura);
+}
+
+.botao-remover {
+    background: #F3F0F0;
+    color: var(--texto-secundario);
+}
+
+.resumo-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    border-top: 1px solid var(--borda);
+    padding: 20px 0;
+    font-weight: 600;
+}
+
+#valor-final {
+    font-size: 22px;
+    color: var(--primaria-escura);
+}
+
+.aviso-pagamento {
+    background: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+
+    padding: 12px;
+    margin-bottom: 18px;
+
+    font-size: 11px !important;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   18. NOTIFICAÇÕES
+========================================= */
+
+.notificacao {
+    position: fixed;
+    bottom: 105px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: max-content;
+    max-width: 90%;
+
+    background: var(--verde);
+    color: var(--branco);
+    padding: 13px 22px;
+
+    border-radius: 12px;
+    box-shadow: var(--sombra-media);
+
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+
+    z-index: 100;
+}
+
+
+/* =========================================
+   19. RODAPÉ
+========================================= */
+
+.rodape {
+    text-align: center;
+    padding: 40px 10px 15px;
+    color: var(--texto-secundario);
+    font-size: 11px;
+}
+
+.rodape span {
+    display: block;
+    color: var(--primaria-escura);
+    font-size: 10px;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+
+/* =========================================
+   20. ANIMAÇÕES
+========================================= */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes subir {
+    from {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================================
+   21. RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 768px) {
+
+    .lista-produtos {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .container {
+        padding: 18px;
+    }
+
+    .cabecalho-conteudo {
+        padding: 14px 18px;
+    }
+
+    .boas-vindas {
+        padding: 25px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .container {
+        padding: 15px;
+    }
+
+    .cabecalho-conteudo {
+        padding: 12px 15px;
+    }
+
+    .identidade {
+        gap: 9px;
+    }
+
+    .identidade h1 {
+        font-size: 15px;
+    }
+
+    .subtitulo {
+        font-size: 9px;
+    }
+
+    .logo {
+        width: 40px;
+        height: 40px;
+        font-size: 21px;
+        border-radius: 12px;
+    }
+
+    .identificacao-mesa {
+        padding: 8px 11px;
+        font-size: 11px;
+    }
+
+    .boas-vindas {
+        padding: 22px 18px;
+        margin-bottom: 18px;
+        border-radius: 20px;
+    }
+
+    .categoria {
+        padding: 10px 17px;
+        font-size: 12px;
+    }
+
+    .produto-card {
+        padding: 10px;
+        gap: 12px;
+    }
+
+    .produto-imagem {
+        width: 108px;
+        min-height: 115px;
+    }
+
+    .produto-info h3 {
+        font-size: 13px;
+    }
+
+    .produto-preco {
+        font-size: 16px;
+    }
+
+    .titulo-secao h2 {
+        font-size: 19px;
+    }
+
+    .barra-comanda {
+        padding: 12px 15px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    dialog {
+        inset: auto 0 0;
+        margin: 0;
+        width: 100%;
+        max-width: none;
+        max-height: 94dvh;
+        border-radius: 24px 24px 0 0;
+    }
+
+    .modal-imagem {
+        height: 210px;
+    }
+
+    .modal-informacoes {
+        padding: 20px;
+        padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+
+    .modal-comanda .modal-conteudo {
+        padding: 20px;
+        padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+
+    .botao-adicionar {
+        width: 35px;
+        height: 35px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+
+/* =========================================
+   NOVA IDENTIDADE VISUAL - CANTINA DA ROSE
+========================================= */
+
+:root {
+    --primaria: #D9667B;
+    --primaria-escura: #B94D63;
+
+    --rosa-suave: #F9DFD8;
+    --rosa-claro: #FCE9EB;
+
+    --verde: #75966B;
+    --verde-escuro: #52734A;
+    --verde-suave: #E7EFDF;
+
+    --amarelo: #F6D778;
+    --amarelo-suave: #FFF0BC;
+    --amarelo-escuro: #79591F;
+
+    --fundo: #FFF9EE;
+    --branco: #FFFFFF;
+
+    --texto: #493D36;
+    --texto-secundario: #86766B;
+    --borda: #EEE5D9;
+
+    --fonte-destaque: 'Fredoka', sans-serif;
+    --fonte-texto: 'Nunito', sans-serif;
+
+    --sombra: 0 4px 18px rgba(95, 75, 49, 0.06);
+    --sombra-media: 0 8px 25px rgba(95, 75, 49, 0.12);
+}
+
+
+/* =========================================
+   TIPOGRAFIA
+========================================= */
+
+body {
+    font-family: var(--fonte-texto);
+    font-size: 15px;
+    background: var(--fundo);
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--fonte-destaque);
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+button {
+    font-weight: 700;
+}
+
+.preco,
+.produto-preco,
+#total-comanda,
+#valor-final,
+#subtotal-produto {
+    font-family: var(--fonte-destaque);
+    font-weight: 500;
+}
+
+
+/* =========================================
+   CABEÇALHO
+========================================= */
+
+.cabecalho {
+    background: #FFFFFF;
+    border-bottom: 2px solid #F4E8DA;
+}
+
+.logo {
+    font-family: var(--fonte-destaque);
+    background: var(--primaria);
+    font-size: 29px;
+    font-weight: 600;
+
+    border-radius: 16px 16px 20px 16px;
+
+    box-shadow: 0 4px 0 #B94D63;
+}
+
+.identidade h1 {
+    color: var(--primaria-escura);
+    font-size: 23px;
+    font-weight: 600;
+}
+
+.subtitulo {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.identificacao-mesa {
+    background: var(--verde-suave);
+    color: var(--verde-escuro);
+    border-radius: 14px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   BANNER DE BOAS-VINDAS
+========================================= */
+
+.boas-vindas {
+    background: linear-gradient(
+        120deg,
+        #F9DFD8 0%,
+        #FCE8CF 100%
+    );
+
+    border: 1px solid #F1D3C8;
+    border-radius: 26px;
+    isolation: isolate;
+}
+
+.boas-vindas .etiqueta {
+    background: var(--amarelo);
+    color: var(--amarelo-escuro);
+
+    border-radius: 20px;
+    padding: 7px 13px;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.boas-vindas h2 {
+    font-family: var(--fonte-destaque);
+    font-size: clamp(27px, 4vw, 40px);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--texto);
+    margin-top: 14px;
+}
+
+.boas-vindas p {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+/* Elementos decorativos */
+
+.boas-vindas::before {
+    content: "";
+
+    position: absolute;
+    right: -30px;
+    top: -50px;
+
+    width: 160px;
+    height: 160px;
+
+    background: rgba(246, 215, 120, 0.40);
+    border-radius: 50%;
+
+    z-index: -1;
+    pointer-events: none;
+}
+
+.boas-vindas::after {
+    width: 160px;
+    height: 160px;
+
+    right: -35px;
+    bottom: -80px;
+
+    background: rgba(117, 150, 107, 0.16);
+    border: none;
+    border-radius: 45% 55% 60% 40%;
+
+    z-index: -1;
+}
+
+
+/* =========================================
+   PESQUISA
+========================================= */
+
+.campo-pesquisa {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 18px;
+}
+
+.campo-pesquisa svg {
+    color: var(--verde-escuro);
+}
+
+.campo-pesquisa:focus-within {
+    border-color: var(--verde);
+    box-shadow: 0 0 0 3px rgba(117, 150, 107, 0.12);
+}
+
+.campo-pesquisa input {
+    font-size: 14px;
+}
+
+
+/* =========================================
+   CATEGORIAS COLORIDAS
+========================================= */
+
+.categoria {
+    font-size: 13px;
+    font-weight: 800;
+    border: 2px solid transparent;
+    padding: 10px 20px;
+}
+
+.categoria[data-categoria="todos"] {
+    background: var(--verde-suave);
+    color: var(--verde-escuro);
+}
+
+.categoria[data-categoria="lanches"] {
+    background: var(--rosa-suave);
+    color: var(--primaria-escura);
+}
+
+.categoria[data-categoria="bebidas"] {
+    background: var(--verde-suave);
+    color: var(--verde-escuro);
+}
+
+.categoria[data-categoria="porcoes"] {
+    background: var(--amarelo-suave);
+    color: var(--amarelo-escuro);
+}
+
+.categoria[data-categoria="sobremesas"] {
+    background: #EDE2F2;
+    color: #795B8B;
+}
+
+.categoria:hover {
+    filter: brightness(0.96);
+}
+
+.categoria.ativa {
+    background: var(--verde-escuro);
+    color: var(--branco);
+    border-color: var(--verde-escuro);
+
+    box-shadow: 0 4px 0 #3D5936;
+}
+
+
+/* =========================================
+   TÍTULO DO CARDÁPIO
+========================================= */
+
+.titulo-secao h2 {
+    font-size: 27px;
+    font-weight: 600;
+    color: var(--texto);
+}
+
+#contador-produtos {
+    background: var(--verde-suave);
+    color: var(--verde-escuro);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   CARTÕES DOS PRODUTOS
+========================================= */
+
+.produto-card {
+    border: 1px solid var(--borda);
+    border-radius: 22px;
+    padding: 12px;
+
+    background: var(--branco);
+    box-shadow: var(--sombra);
+}
+
+.produto-card:hover {
+    border-color: var(--verde);
+    transform: translateY(-3px);
+    box-shadow: var(--sombra-media);
+}
+
+.produto-imagem {
+    border-radius: 16px;
+    background: var(--rosa-suave);
+}
+
+.produto-info h3 {
+    font-family: var(--fonte-destaque);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--texto);
+}
+
+.produto-descricao {
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.produto-preco,
+.preco {
+    color: var(--verde-escuro);
+    font-size: 20px;
+}
+
+
+/* =========================================
+   BOTÃO DE ADICIONAR
+========================================= */
+
+.botao-adicionar {
+    background: var(--amarelo);
+    color: var(--amarelo-escuro);
+    border-radius: 13px;
+
+    font-size: 25px;
+    font-weight: 800;
+
+    box-shadow: 0 3px 0 #DFBA54;
+}
+
+.botao-adicionar:hover {
+    background: #F1CB5D;
+    color: var(--amarelo-escuro);
+    transform: translateY(-2px);
+}
+
+.botao-adicionar:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+
+/* =========================================
+   BARRA DA COMANDA
+========================================= */
+
+.barra-comanda {
+    background: rgba(255, 249, 238, 0.96);
+    border-top: 1px solid var(--borda);
+}
+
+.botao-comanda {
+    background: var(--verde-escuro);
+    border-radius: 20px;
+    padding: 17px 23px;
+
+    box-shadow: 0 4px 0 #3D5936;
+}
+
+.botao-comanda:hover {
+    background: #45653E;
+}
+
+.resumo-comanda span {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+#total-comanda {
+    font-size: 23px;
+}
+
+
+/* =========================================
+   MODAL DOS PRODUTOS
+========================================= */
+
+dialog {
+    background: var(--fundo);
+    border-radius: 28px;
+}
+
+dialog::backdrop {
+    background: rgba(49, 40, 34, 0.45);
+    backdrop-filter: blur(5px);
+}
+
+.modal-informacoes h2 {
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.modal-informacoes .etiqueta {
+    padding: 6px 12px;
+    border-radius: 20px;
+
+    background: var(--rosa-suave);
+    color: var(--primaria-escura);
+}
+
+#modal-preco {
+    color: var(--verde-escuro);
+    font-size: 28px;
+}
+
+#modal-descricao {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.personalizacao h3 {
+    font-size: 21px;
+    color: var(--verde-escuro);
+}
+
+
+/* =========================================
+   ADICIONAIS
+========================================= */
+
+.opcao-personalizacao {
+    background: var(--branco);
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.opcao-personalizacao:has(input:checked) {
+    background: var(--verde-suave);
+    border-color: var(--verde);
+}
+
+.opcao-personalizacao input {
+    accent-color: var(--verde-escuro);
+}
+
+
+/* =========================================
+   OBSERVAÇÕES
+========================================= */
+
+.observacoes label {
+    font-family: var(--fonte-destaque);
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.observacoes textarea {
+    background: #FFFCF2;
+    border: 2px solid #F0E5C6;
+    border-radius: 15px;
+
+    font-size: 14px;
+}
+
+.observacoes textarea:focus {
+    border-color: #D5AD45;
+    box-shadow: 0 0 0 3px rgba(246, 215, 120, 0.25);
+}
+
+
+/* =========================================
+   CONTROLE DE QUANTIDADE
+========================================= */
+
+.seletor-quantidade button {
+    background: var(--amarelo-suave);
+    color: var(--amarelo-escuro);
+
+    font-family: var(--fonte-destaque);
+    border-radius: 13px;
+}
+
+.seletor-quantidade button:hover {
+    background: var(--amarelo);
+    color: var(--amarelo-escuro);
+}
+
+
+/* =========================================
+   BOTÕES PRINCIPAIS
+========================================= */
+
+.botao-primario {
+    background: var(--verde-escuro);
+    border-radius: 16px;
+
+    font-size: 15px;
+    font-weight: 800;
+
+    box-shadow: 0 4px 0 #3D5936;
+}
+
+.botao-primario:hover {
+    background: #45653E;
+}
+
+.botao-primario:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+
+/* =========================================
+   COMANDA
+========================================= */
+
+.titulo-modal h2 {
+    color: var(--primaria-escura);
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.item-comanda {
+    background: var(--branco);
+    border-radius: 18px;
+}
+
+.item-comanda-info h3 {
+    font-size: 16px;
+}
+
+.botao-editar {
+    background: var(--amarelo-suave);
+    color: var(--amarelo-escuro);
+    font-weight: 700;
+}
+
+.botao-remover {
+    background: var(--rosa-claro);
+    color: var(--primaria-escura);
+    font-weight: 700;
+}
+
+#valor-final {
+    color: var(--verde-escuro);
+    font-size: 26px;
+}
+
+.aviso-pagamento {
+    background: var(--amarelo-suave);
+    color: var(--amarelo-escuro) !important;
+    border: none;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   NOTIFICAÇÕES E RODAPÉ
+========================================= */
+
+.notificacao {
+    background: var(--verde-escuro);
+    border-radius: 15px;
+    font-weight: 700;
+}
+
+.rodape {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.rodape span {
+    font-family: var(--fonte-destaque);
+    font-size: 13px;
+    color: var(--primaria-escura);
+}
+
+
+/* =========================================
+   AJUSTES PARA CELULAR
+========================================= */
+
+@media (max-width: 480px) {
+
+    .identidade h1 {
+        font-size: 19px;
+    }
+
+    .logo {
+        font-size: 25px;
+    }
+
+    .boas-vindas h2 {
+        font-size: 29px;
+    }
+
+    .boas-vindas p {
+        font-size: 13px;
+    }
+
+    .categoria {
+        padding: 9px 15px;
+        font-size: 12px;
+    }
+
+    .titulo-secao h2 {
+        font-size: 23px;
+    }
+
+    .produto-info h3 {
+        font-size: 16px;
+    }
+
+    .produto-descricao {
+        font-size: 11px;
+    }
+
+    .produto-preco {
+        font-size: 18px;
+    }
+
+    .produto-card {
+        padding: 10px;
+    }
+
+    dialog {
+        border-radius: 28px 28px 0 0;
+    }
+
+    .modal-informacoes h2 {
+        font-size: 27px;
+    }
+
+    #total-comanda {
+        font-size: 21px;
+    }
+}

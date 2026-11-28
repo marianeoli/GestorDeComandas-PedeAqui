@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#D65C70">
+
+    <title>Cantina da Rose | PedeAqui</title>
+
+    <!-- Fonte -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Estilização -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- CABEÇALHO -->
+    <header class="cabecalho">
+        <div class="cabecalho-conteudo">
+
+            <div class="identidade">
+                <div class="logo">R</div>
+
+                <div>
+                    <h1>Cantina da Rose</h1>
+                    <span class="subtitulo">Seu momento, seu sabor.</span>
+                </div>
+            </div>
+
+            <div class="identificacao-mesa">
+                Mesa <strong id="numero-mesa">04</strong>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="container">
+
+        <!-- Boas-vindas -->
+        <section class="boas-vindas">
+            <span class="etiqueta">FEITO COM CARINHO</span>
+
+            <h2>O que vamos pedir hoje?</h2>
+
+            <p>
+                Escolha seus favoritos e aproveite
+                cada momento.
+            </p>
+        </section>
+
+
+        <!-- Pesquisa -->
+        <div class="campo-pesquisa">
+
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor"
+                stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m16 16 4 4"></path>
+            </svg>
+
+            <input
+                type="search"
+                id="pesquisa"
+                aria-label="Buscar no cardápio"
+                placeholder="O que você está procurando?"
+                autocomplete="off"
+            >
+
+        </div>
+
+
+        <!-- Categorias -->
+        <nav class="categorias" aria-label="Categorias do cardápio">
+
+            <button class="categoria ativa" data-categoria="todos">
+                Todos
+            </button>
+
+            <button class="categoria" data-categoria="lanches">
+                Lanches
+            </button>
+
+            <button class="categoria" data-categoria="bebidas">
+                Bebidas
+            </button>
+
+            <button class="categoria" data-categoria="porcoes">
+                Porções
+            </button>
+
+            <button class="categoria" data-categoria="sobremesas">
+                Sobremesas
+            </button>
+
+        </nav>
+
+
+        <!-- Cardápio -->
+        <section class="cardapio">
+
+            <div class="titulo-secao">
+                <h2>Nosso cardápio</h2>
+                <span id="contador-produtos"></span>
+            </div>
+
+            <div id="lista-produtos" class="lista-produtos">
+
+                <!-- Produtos inseridos pelo JavaScript -->
+
+            </div>
+
+            <div id="nenhum-produto" class="estado-vazio" hidden>
+                <h3>Nenhum produto encontrado</h3>
+                <p>Tente pesquisar por outro nome.</p>
+            </div>
+
+        </section>
+
+
+        <footer class="rodape">
+            <p>Feito com carinho pela Cantina da Rose.</p>
+            <span>Tecnologia PedeAqui</span>
+        </footer>
+
+    </main>
+
+
+    <!-- BARRA INFERIOR DA COMANDA -->
+    <div class="barra-comanda" id="barra-comanda" hidden>
+
+        <button class="botao-comanda" id="abrir-comanda">
+
+            <div class="resumo-comanda">
+                <span>Ver meu pedido</span>
+                <small id="quantidade-itens">0 itens</small>
+            </div>
+
+            <strong id="total-comanda">R$ 0,00</strong>
+
+        </button>
+
+    </div>
+
+
+    <!-- MODAL DE PERSONALIZAÇÃO DO PRODUTO -->
+    <dialog class="modal-produto" id="modal-produto">
+
+        <div class="modal-conteudo">
+
+            <button
+                type="button"
+                class="botao-fechar"
+                id="fechar-modal"
+                aria-label="Fechar produto"
+            >
+                &times;
+            </button>
+
+            <img id="modal-imagem" class="modal-imagem" alt="">
+
+            <div class="modal-informacoes">
+
+                <span id="modal-categoria" class="etiqueta"></span>
+
+                <h2 id="modal-nome"></h2>
+
+                <p id="modal-descricao"></p>
+
+                <strong id="modal-preco" class="preco"></strong>
+
+
+                <!-- Personalização -->
+                <section class="personalizacao">
+
+                    <h3>Do seu jeito</h3>
+
+                    <p>Quer fazer alguma alteração no seu pedido?</p>
+
+                    <div id="opcoes-personalizacao">
+                        <!-- Opcionais inseridos pelo JavaScript -->
+                    </div>
+
+                </section>
+
+
+                <!-- Observações -->
+                <section class="observacoes">
+
+                    <label for="observacao">
+                        Observações para a cozinha
+                    </label>
+
+                    <textarea
+                        id="observacao"
+                        placeholder="Ex.: sem cebola, pouco molho, bem passado..."
+                        maxlength="200"
+                        rows="3"
+                    ></textarea>
+
+                    <small id="contador-observacao">
+                        0/200 caracteres
+                    </small>
+
+                </section>
+
+
+                <!-- Quantidade -->
+                <div class="controle-quantidade">
+
+                    <span>Quantidade</span>
+
+                    <div class="seletor-quantidade">
+
+                        <button type="button" id="diminuir-quantidade"
+                            aria-label="Diminuir quantidade">
+                            −
+                        </button>
+
+                        <span id="quantidade-produto">1</span>
+
+                        <button type="button" id="aumentar-quantidade"
+                            aria-label="Aumentar quantidade">
+                            +
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Adicionar produto -->
+                <button type="button" class="botao-primario" id="adicionar-produto">
+
+                    <span>Adicionar ao pedido</span>
+
+                    <strong id="subtotal-produto">R$ 0,00</strong>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- MODAL DA COMANDA -->
+    <dialog class="modal-comanda" id="modal-comanda">
+
+        <div class="modal-conteudo">
+
+            <div class="titulo-modal">
+
+                <h2>Minha comanda</h2>
+
+                <button type="button" class="botao-fechar"
+                    id="fechar-comanda" aria-label="Fechar comanda">
+                    &times;
+                </button>
+
+            </div>
+
+            <p>Confira seu pedido antes de enviá-lo.</p>
+
+            <div id="itens-comanda">
+                <!-- Itens inseridos pelo JavaScript -->
+            </div>
+
+            <div class="resumo-total">
+                <span>Total do pedido</span>
+                <strong id="valor-final">R$ 0,00</strong>
+            </div>
+
+            <p class="aviso-pagamento">
+                O pagamento será realizado no estabelecimento.
+            </p>
+
+            <button type="button" class="botao-primario" id="enviar-pedido">
+                Confirmar e enviar pedido
+            </button>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- Notificações -->
+    <div id="notificacao" class="notificacao" role="status" hidden></div>
+
+
+    <!-- Scripts -->
+    <script src="js/produtos.js"></script>
+    <script src="js/cliente.js"></script>
+
+</body>
+</html>

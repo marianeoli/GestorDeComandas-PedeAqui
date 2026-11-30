@@ -1,0 +1,12 @@
+# Configuração real do banco (contém senha). Use PedeAqui/api/config.example.php como modelo.
+PedeAqui/api/config.php
+
+# Arquivos de sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs e temporários
+*.log
+*.tmp

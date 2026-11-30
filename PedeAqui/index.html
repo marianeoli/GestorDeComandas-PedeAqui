@@ -34,10 +34,16 @@
             </div>
 
             <div class="identificacao-mesa">
-                Mesa <strong id="numero-mesa">04</strong>
+                Mesa <strong id="numero-mesa">--</strong>
             </div>
 
         </div>
+
+        <!-- Faixa de acompanhamento: aparece quando a mesa tem pedido em andamento -->
+        <button type="button" class="faixa-status" id="abrir-status" hidden>
+            <span id="faixa-status-texto"></span>
+            <strong>Acompanhar &rsaquo;</strong>
+        </button>
     </header>
 
 
@@ -55,6 +61,10 @@
                 cada momento.
             </p>
         </section>
+
+
+        <!-- Aviso: cardápio aberto sem QR Code válido -->
+        <div class="aviso-mesa" id="aviso-mesa" role="alert" hidden></div>
 
 
         <!-- Pesquisa -->
@@ -85,21 +95,7 @@
                 Todos
             </button>
 
-            <button class="categoria" data-categoria="lanches">
-                Lanches
-            </button>
-
-            <button class="categoria" data-categoria="bebidas">
-                Bebidas
-            </button>
-
-            <button class="categoria" data-categoria="porcoes">
-                Porções
-            </button>
-
-            <button class="categoria" data-categoria="sobremesas">
-                Sobremesas
-            </button>
+            <!-- As demais categorias vêm do banco e são inseridas pelo JavaScript -->
 
         </nav>
 
@@ -114,8 +110,14 @@
 
             <div id="lista-produtos" class="lista-produtos">
 
-                <!-- Produtos inseridos pelo JavaScript -->
+                <!-- Produtos inseridos pelo JavaScript (vêm de api/cardapio.php) -->
 
+            </div>
+
+            <div id="erro-cardapio" class="estado-vazio" hidden>
+                <h3>Não foi possível carregar o cardápio</h3>
+                <p>Verifique sua conexão e tente de novo.</p>
+                <button type="button" class="botao-primario" id="recarregar-cardapio">Tentar novamente</button>
             </div>
 
             <div id="nenhum-produto" class="estado-vazio" hidden>
@@ -294,12 +296,42 @@
     </dialog>
 
 
+    <!-- MODAL DE ACOMPANHAMENTO DO PEDIDO -->
+    <dialog class="modal-comanda modal-status" id="modal-status">
+
+        <div class="modal-conteudo">
+
+            <div class="titulo-modal">
+
+                <h2>Acompanhe seu pedido</h2>
+
+                <button type="button" class="botao-fechar"
+                    id="fechar-status" aria-label="Fechar acompanhamento">
+                    &times;
+                </button>
+
+            </div>
+
+            <p>Atualizamos sozinhos a cada poucos segundos.</p>
+
+            <div id="lista-status">
+                <!-- Pedidos em andamento inseridos pelo JavaScript -->
+            </div>
+
+            <button type="button" class="botao-primario" id="pedir-mais">
+                Pedir mais alguma coisa
+            </button>
+
+        </div>
+
+    </dialog>
+
+
     <!-- Notificações -->
     <div id="notificacao" class="notificacao" role="status" hidden></div>
 
 
     <!-- Scripts -->
-    <script src="js/produtos.js"></script>
     <script src="js/cliente.js"></script>
 
 </body>

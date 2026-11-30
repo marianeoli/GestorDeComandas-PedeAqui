@@ -10,8 +10,17 @@
 
 const $ = id => document.getElementById(id);
 
-const numeroMesa = $("numero-mesa").textContent.trim();
-const chaveComanda = `pedeaqui_comanda_${numeroMesa}`;
+// A mesa vem do QR Code: https://.../index.html?mesa=TOKEN
+const tokenMesa = (new URLSearchParams(location.search).get("mesa") || "").trim();
+const chaveComanda = `pedeaqui_comanda_${tokenMesa || "sem-mesa"}`;
+
+// Consulta ao status do pedido (o Relatório 2 prevê de 3 a 5 segundos).
+const INTERVALO_STATUS = 4000;
+
+// Preenchidos com os dados que vêm do banco (api/cardapio.php).
+let produtos = [];
+let categorias = { todos: "Todos" };
+let mesa = null; // { id, numero } quando o QR Code é válido
 
 let categoriaAtual = "todos";
 let produtoSelecionado = null;
@@ -19,6 +28,7 @@ let quantidade = 1;
 let adicionaisSelecionados = [];
 let indiceEdicao = null;
 let tempoNotificacao;
+let enviandoPedido = false;
 
 let comanda = carregarComanda();
 
@@ -38,7 +48,7 @@ function normalizarTexto(texto) {
     return texto
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
+        .replace(/[̀-ͯ]/g, "");
 }
 
 function escaparHTML(texto) {
@@ -106,10 +116,240 @@ function tratarImagem(imagem) {
     }
 }
 
+// Conversa com a API PHP. Sem corpo = GET; com corpo = POST em JSON.
+// Em caso de erro lança uma Error com a mensagem em português (erro.status guarda o código HTTP).
+async function chamarApi(caminho, corpo) {
+
+    const opcoes = corpo === undefined
+        ? {}
+        : {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(corpo)
+        };
+
+    let resposta;
+
+    try {
+        resposta = await fetch(caminho, { ...opcoes, cache: "no-store" });
+    } catch {
+        throw new Error(
+            "Sem conexão com o servidor. Verifique a internet e tente de novo."
+        );
+    }
+
+    let dados = null;
+
+    try {
+        dados = await resposta.json();
+    } catch {
+        // resposta sem JSON: tratada abaixo
+    }
+
+    if (!resposta.ok) {
+        const erro = new Error(
+            (dados && dados.erro) ||
+            "Não foi possível concluir. Tente novamente."
+        );
+        erro.status = resposta.status;
+        throw erro;
+    }
+
+    return dados;
+}
+
+function avisarMesa(mensagem) {
+    const aviso = $("aviso-mesa");
+    aviso.textContent = mensagem;
+    aviso.hidden = false;
+}
+
 
 // =========================================
-// 3. RENDERIZAÇÃO DO CARDÁPIO
+// 3. CARREGAR O CARDÁPIO (VEM DO BANCO)
 // =========================================
+
+// "Porções" vira "porcoes": o CSS colore cada aba pelo nome.
+function slugDaCategoria(nome) {
+    return normalizarTexto(nome)
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+}
+
+function mostrarErroCardapio() {
+    $("lista-produtos").innerHTML = "";
+    $("nenhum-produto").hidden = true;
+    $("contador-produtos").textContent = "";
+    $("erro-cardapio").hidden = false;
+}
+
+async function carregarCardapio() {
+
+    $("erro-cardapio").hidden = true;
+
+    if (produtos.length === 0) {
+        $("lista-produtos").innerHTML = `
+            <div class="estado-vazio">
+                <p>Carregando cardápio...</p>
+            </div>
+        `;
+    }
+
+    let dados = null;
+
+    try {
+
+        dados = await chamarApi(
+            "api/cardapio.php" +
+            (tokenMesa ? `?mesa=${encodeURIComponent(tokenMesa)}` : "")
+        );
+
+    } catch (erro) {
+
+        // QR Code que não existe: mostra o cardápio, mas sem permitir enviar pedido.
+        if (tokenMesa && erro.status === 404) {
+
+            avisarMesa(
+                "Não reconhecemos o QR Code desta mesa. " +
+                "Leia o código novamente ou chame um atendente."
+            );
+
+            try {
+                dados = await chamarApi("api/cardapio.php");
+            } catch {
+                dados = null;
+            }
+        }
+    }
+
+    if (!dados) {
+        mostrarErroCardapio();
+        return false;
+    }
+
+    mesa = dados.mesa;
+
+    if (mesa) {
+        $("numero-mesa").textContent =
+            String(mesa.numero).padStart(2, "0");
+    }
+
+    categorias = { todos: "Todos" };
+
+    const slugPorId = {};
+
+    dados.categorias.forEach(categoria => {
+        const slug = slugDaCategoria(categoria.nome);
+        slugPorId[categoria.id] = slug;
+        categorias[slug] = categoria.nome;
+    });
+
+    produtos = dados.produtos.map(produto => ({
+
+        id: produto.id,
+        nome: produto.nome,
+        descricao: produto.descricao,
+        preco: produto.preco,
+        imagem: produto.imagem,
+        categoria: slugPorId[produto.categoria_id] || "outros",
+        disponivel: true,
+
+        adicionais: produto.adicionais.map((adicional, posicao) => ({
+            id: posicao + 1,
+            nome: adicional.nome,
+            preco: adicional.preco
+        }))
+    }));
+
+    renderizarCategorias();
+
+    return true;
+}
+
+// Depois de carregar o cardápio, descarta da comanda salva o que não existe mais
+// e recalcula os preços com os valores atuais do banco.
+function ajustarComandaSalva() {
+
+    comanda = comanda
+        .map(item => {
+
+            const produto = produtos.find(
+                p => p.id === item.produtoId
+            );
+
+            if (!produto) return null;
+
+            const adicionais = (item.adicionais || [])
+                .map(salvo => produto.adicionais.find(
+                    atual => atual.nome === salvo.nome
+                ))
+                .filter(Boolean)
+                .map(adicional => ({ ...adicional }));
+
+            const quantidadeSalva = Math.min(
+                99,
+                Math.max(1, parseInt(item.quantidade, 10) || 1)
+            );
+
+            const unitario = produto.preco + adicionais.reduce(
+                (total, adicional) => total + adicional.preco,
+                0
+            );
+
+            return {
+                produtoId: produto.id,
+                nome: produto.nome,
+                imagem: produto.imagem,
+                preco: produto.preco,
+                quantidade: quantidadeSalva,
+                adicionais,
+                observacao: String(item.observacao || ""),
+                subtotal: Math.round(unitario * quantidadeSalva * 100) / 100
+            };
+        })
+        .filter(Boolean);
+
+    salvarComanda();
+}
+
+
+// =========================================
+// 4. RENDERIZAÇÃO DO CARDÁPIO
+// =========================================
+
+function renderizarCategorias() {
+
+    const navegacao = document.querySelector(".categorias");
+
+    navegacao
+        .querySelectorAll(".categoria:not([data-categoria='todos'])")
+        .forEach(botao => botao.remove());
+
+    Object.entries(categorias).forEach(([slug, nome]) => {
+
+        if (slug === "todos") return;
+
+        const botao = document.createElement("button");
+
+        botao.type = "button";
+        botao.className = "categoria";
+        botao.dataset.categoria = slug;
+        botao.textContent = nome;
+
+        navegacao.appendChild(botao);
+    });
+
+    if (!(categoriaAtual in categorias)) {
+        categoriaAtual = "todos";
+    }
+
+    navegacao.querySelectorAll(".categoria").forEach(botao => {
+        botao.classList.toggle(
+            "ativa",
+            botao.dataset.categoria === categoriaAtual
+        );
+    });
+}
 
 function renderizarProdutos() {
 
@@ -202,31 +442,33 @@ function renderizarProdutos() {
 
 
 // =========================================
-// 4. PESQUISA E CATEGORIAS
+// 5. PESQUISA E CATEGORIAS
 // =========================================
 
 $("pesquisa").addEventListener("input", renderizarProdutos);
 
-document.querySelectorAll(".categoria").forEach(botao => {
+// As abas são criadas depois que o cardápio chega, por isso o clique é tratado na barra.
+document.querySelector(".categorias").addEventListener("click", evento => {
 
-    botao.addEventListener("click", () => {
+    const botao = evento.target.closest(".categoria");
 
-        document.querySelectorAll(".categoria")
-            .forEach(item => {
-                item.classList.remove("ativa");
-            });
+    if (!botao) return;
 
-        botao.classList.add("ativa");
+    document.querySelectorAll(".categoria")
+        .forEach(item => {
+            item.classList.remove("ativa");
+        });
 
-        categoriaAtual = botao.dataset.categoria;
+    botao.classList.add("ativa");
 
-        renderizarProdutos();
-    });
+    categoriaAtual = botao.dataset.categoria;
+
+    renderizarProdutos();
 });
 
 
 // =========================================
-// 5. ABRIR PRODUTO
+// 6. ABRIR PRODUTO
 // =========================================
 
 function abrirProduto(id, editar = null) {
@@ -287,7 +529,7 @@ function abrirProduto(id, editar = null) {
 
 
 // =========================================
-// 6. ADICIONAIS E PERSONALIZAÇÃO
+// 7. ADICIONAIS E PERSONALIZAÇÃO
 // =========================================
 
 function renderizarAdicionais() {
@@ -351,7 +593,7 @@ function renderizarAdicionais() {
 
 
 // =========================================
-// 7. OBSERVAÇÕES
+// 8. OBSERVAÇÕES
 // =========================================
 
 function atualizarContadorObservacao() {
@@ -369,7 +611,7 @@ $("observacao").addEventListener(
 
 
 // =========================================
-// 8. QUANTIDADE E SUBTOTAL
+// 9. QUANTIDADE E SUBTOTAL
 // =========================================
 
 $("aumentar-quantidade").addEventListener("click", () => {
@@ -388,6 +630,7 @@ $("diminuir-quantidade").addEventListener("click", () => {
     }
 });
 
+// Este valor é só uma prévia na tela: o preço oficial é recalculado pelo servidor ao enviar.
 function calcularSubtotal() {
 
     const totalAdicionais = adicionaisSelecionados.reduce(
@@ -415,7 +658,7 @@ function atualizarSubtotal() {
 
 
 // =========================================
-// 9. ADICIONAR À COMANDA
+// 10. ADICIONAR À COMANDA
 // =========================================
 
 $("adicionar-produto").addEventListener("click", () => {
@@ -475,7 +718,7 @@ $("adicionar-produto").addEventListener("click", () => {
 
 
 // =========================================
-// 10. FECHAR MODAL DO PRODUTO
+// 11. FECHAR MODAL DO PRODUTO
 // =========================================
 
 $("fechar-modal").addEventListener("click", () => {
@@ -500,7 +743,7 @@ $("modal-produto").addEventListener("cancel", evento => {
 
 
 // =========================================
-// 11. ATUALIZAR BARRA DA COMANDA
+// 12. ATUALIZAR BARRA DA COMANDA
 // =========================================
 
 function calcularTotalComanda() {
@@ -539,7 +782,7 @@ function atualizarComanda() {
 
 
 // =========================================
-// 12. VISUALIZAR COMANDA
+// 13. VISUALIZAR COMANDA
 // =========================================
 
 function abrirComanda() {
@@ -649,7 +892,7 @@ function renderizarComanda() {
 
 
 // =========================================
-// 13. EDITAR E REMOVER PRODUTOS
+// 14. EDITAR E REMOVER PRODUTOS
 // =========================================
 
 function editarItem(indice) {
@@ -674,68 +917,293 @@ function removerItem(indice) {
 
 
 // =========================================
-// 14. CONFIRMAR PEDIDO
+// 15. CONFIRMAR E ENVIAR PEDIDO
 // =========================================
 
-$("enviar-pedido").addEventListener("click", () => {
+$("enviar-pedido").addEventListener("click", async () => {
 
-    if (comanda.length === 0) return;
+    if (comanda.length === 0 || enviandoPedido) return;
 
-    const pedido = {
-
-        id: globalThis.crypto?.randomUUID?.()
-            || String(Date.now()),
-
-        mesa: numeroMesa,
-
-        itens: comanda.map(item => ({ ...item })),
-
-        total: calcularTotalComanda(),
-
-        status: "recebido",
-
-        criadoEm: new Date().toISOString()
-    };
-
-    // Armazenamento temporário dos pedidos.
-    // Posteriormente será substituído por uma API.
-
-    try {
-
-        const pedidos = JSON.parse(
-            localStorage.getItem("pedeaqui_pedidos") || "[]"
+    if (!mesa) {
+        mostrarNotificacao(
+            "Leia o QR Code da sua mesa para enviar o pedido."
         );
-
-        pedidos.push(pedido);
-
-        localStorage.setItem(
-            "pedeaqui_pedidos",
-            JSON.stringify(pedidos)
-        );
-
-    } catch {
-
-        alert("Não foi possível registrar o pedido. Tente novamente.");
-
         return;
     }
 
-    console.log("Pedido registrado:", pedido);
+    enviandoPedido = true;
 
-    comanda = [];
+    const botao = $("enviar-pedido");
+    const textoOriginal = botao.textContent;
 
-    salvarComanda();
+    botao.disabled = true;
+    botao.textContent = "Enviando...";
 
-    atualizarComanda();
+    try {
 
-    $("modal-comanda").close();
+        // Só enviamos o que o cliente escolheu. Preços e total são calculados no servidor.
+        await chamarApi("api/pedido.php", {
 
-    mostrarNotificacao("Pedido registrado com sucesso!");
+            mesa: tokenMesa,
+
+            itens: comanda.map(item => ({
+                produto_id: item.produtoId,
+                quantidade: item.quantidade,
+                adicionais: item.adicionais.map(
+                    adicional => adicional.nome
+                ),
+                observacao: item.observacao || null
+            }))
+        });
+
+        comanda = [];
+
+        salvarComanda();
+
+        atualizarComanda();
+
+        $("modal-comanda").close();
+
+        mostrarNotificacao("Pedido enviado! A cozinha já recebeu.");
+
+        await atualizarStatus();
+
+        abrirStatus();
+
+    } catch (erro) {
+
+        mostrarNotificacao(erro.message);
+
+        // Produto que saiu do ar ou mudou de opções: atualiza o cardápio e a comanda.
+        if (erro.status === 422 && await carregarCardapio()) {
+            ajustarComandaSalva();
+            renderizarProdutos();
+            renderizarComanda();
+        }
+
+    } finally {
+
+        enviandoPedido = false;
+
+        botao.textContent = textoOriginal;
+
+        atualizarComanda();
+    }
 });
 
 
 // =========================================
-// 15. NOTIFICAÇÕES
+// 16. ACOMPANHAMENTO DO PEDIDO
+// =========================================
+
+const ETAPAS = [
+    { chave: "recebido",   rotulo: "Recebido" },
+    { chave: "em_preparo", rotulo: "Em preparo" },
+    { chave: "pronto",     rotulo: "Pronto" },
+    { chave: "entregue",   rotulo: "Entregue" }
+];
+
+const MENSAGENS_STATUS = {
+    recebido:   "Recebemos seu pedido!",
+    em_preparo: "Estamos preparando com carinho.",
+    pronto:     "Seu pedido está pronto! Já já chega à sua mesa.",
+    entregue:   "Bom apetite!"
+};
+
+let pedidosEmAndamento = [];
+let statusAnterior = {};
+let temporizadorStatus;
+
+function rotuloDoStatus(status) {
+    const etapa = ETAPAS.find(item => item.chave === status);
+    return etapa ? etapa.rotulo : status;
+}
+
+function formatarTempo(segundos) {
+
+    const minutos = Math.floor(segundos / 60);
+
+    if (minutos < 1) return "agora há pouco";
+
+    return `há ${minutos} min`;
+}
+
+async function atualizarStatus() {
+
+    if (!mesa) return;
+
+    try {
+
+        const dados = await chamarApi(
+            `api/pedido.php?mesa=${encodeURIComponent(tokenMesa)}`
+        );
+
+        avisarMudancas(dados.pedidos);
+
+        pedidosEmAndamento = dados.pedidos;
+
+        renderizarFaixaStatus();
+
+        if ($("modal-status").open) {
+            renderizarStatus();
+        }
+
+    } catch {
+        // Mantém a última informação e tenta de novo no próximo ciclo.
+    }
+}
+
+// Avisa o cliente quando o pedido dele ficar pronto.
+function avisarMudancas(pedidos) {
+
+    pedidos.forEach(pedido => {
+
+        const anterior = statusAnterior[pedido.id];
+
+        if (anterior && anterior !== pedido.status && pedido.status === "pronto") {
+            mostrarNotificacao(`Seu pedido #${pedido.id} está pronto!`);
+        }
+
+        statusAnterior[pedido.id] = pedido.status;
+    });
+}
+
+function renderizarFaixaStatus() {
+
+    const faixa = $("abrir-status");
+
+    if (pedidosEmAndamento.length === 0) {
+        faixa.hidden = true;
+        return;
+    }
+
+    $("faixa-status-texto").textContent =
+        pedidosEmAndamento.length === 1
+            ? `Pedido #${pedidosEmAndamento[0].id}: ${rotuloDoStatus(pedidosEmAndamento[0].status)}`
+            : `${pedidosEmAndamento.length} pedidos em andamento`;
+
+    faixa.hidden = false;
+}
+
+function renderizarStatus() {
+
+    const lista = $("lista-status");
+
+    lista.innerHTML = "";
+
+    if (pedidosEmAndamento.length === 0) {
+
+        lista.innerHTML = `
+            <div class="estado-vazio">
+                <h3>Nenhum pedido em andamento</h3>
+                <p>Quando você enviar um pedido, ele aparece aqui.</p>
+            </div>
+        `;
+
+        return;
+    }
+
+    pedidosEmAndamento.forEach(pedido => {
+
+        const posicao = ETAPAS.findIndex(
+            etapa => etapa.chave === pedido.status
+        );
+
+        const passos = ETAPAS.map((etapa, indice) => `
+            <li class="${indice < posicao ? "feito" : ""}${indice === posicao ? "atual" : ""}">
+                ${etapa.rotulo}
+            </li>
+        `).join("");
+
+        const itens = pedido.itens.map(item => {
+
+            const detalhes = [...item.personalizacao];
+
+            if (item.observacao) detalhes.push(item.observacao);
+
+            return `
+                <li>
+                    ${item.quantidade}× ${escaparHTML(item.produto)}
+                    ${detalhes.length > 0 ? `
+                        <small>${escaparHTML(detalhes.join(" · "))}</small>
+                    ` : ""}
+                </li>
+            `;
+        }).join("");
+
+        const cartao = document.createElement("div");
+
+        cartao.className = "pedido-status";
+
+        cartao.innerHTML = `
+            <div class="pedido-status-topo">
+                <h3>Pedido #${pedido.id}</h3>
+                <span>${formatarTempo(pedido.segundos_decorridos)}</span>
+            </div>
+
+            <p class="pedido-status-mensagem">
+                ${escaparHTML(MENSAGENS_STATUS[pedido.status] || "")}
+            </p>
+
+            <ol class="passos">${passos}</ol>
+
+            <ul class="pedido-status-itens">${itens}</ul>
+
+            <div class="pedido-status-total">
+                <span>Total</span>
+                <strong>${formatarPreco(pedido.total)}</strong>
+            </div>
+        `;
+
+        lista.appendChild(cartao);
+    });
+}
+
+function abrirStatus() {
+
+    renderizarStatus();
+
+    if (!$("modal-status").open) {
+        $("modal-status").showModal();
+    }
+}
+
+$("abrir-status").addEventListener("click", abrirStatus);
+
+$("fechar-status").addEventListener("click", () => {
+    $("modal-status").close();
+});
+
+$("pedir-mais").addEventListener("click", () => {
+    $("modal-status").close();
+});
+
+// Consulta periódica (só enquanto a página está visível, para poupar bateria e dados).
+function agendarStatus() {
+
+    clearTimeout(temporizadorStatus);
+
+    temporizadorStatus = setTimeout(async () => {
+
+        if (!document.hidden) {
+            await atualizarStatus();
+        }
+
+        agendarStatus();
+
+    }, INTERVALO_STATUS);
+}
+
+document.addEventListener("visibilitychange", () => {
+
+    if (!document.hidden) {
+        atualizarStatus();
+    }
+});
+
+
+// =========================================
+// 17. NOTIFICAÇÕES
 // =========================================
 
 function mostrarNotificacao(mensagem) {
@@ -757,11 +1225,31 @@ function mostrarNotificacao(mensagem) {
 
 
 // =========================================
-// 16. INICIALIZAÇÃO DO SISTEMA
+// 18. INICIALIZAÇÃO DO SISTEMA
 // =========================================
 
-renderizarProdutos();
+async function iniciar() {
 
-atualizarComanda();
+    if (!tokenMesa) {
+        avisarMesa(
+            "Abra o cardápio pelo QR Code da sua mesa para poder fazer o pedido."
+        );
+    }
 
-console.log("PedeAqui - Sistema inicializado.");
+    if (await carregarCardapio()) {
+
+        ajustarComandaSalva();
+
+        renderizarProdutos();
+
+        atualizarComanda();
+    }
+
+    await atualizarStatus();
+
+    agendarStatus();
+}
+
+$("recarregar-cardapio").addEventListener("click", iniciar);
+
+iniciar();

@@ -1829,3 +1829,180 @@ dialog::backdrop {
     font-size: 14px;
     line-height: 1.6;
 }
+
+
+/* =========================================
+   ESTADOS DO CARDÁPIO (carregando / erro / sem QR Code)
+========================================= */
+
+.lista-produtos > .estado-vazio {
+    grid-column: 1 / -1;
+}
+
+#erro-cardapio .botao-primario {
+    width: auto;
+    margin: 16px auto 0;
+    padding-left: 28px;
+    padding-right: 28px;
+}
+
+.aviso-mesa {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+
+    background: var(--amarelo-suave);
+    color: var(--amarelo-escuro);
+    border: 1px solid #EBD58B;
+    border-radius: 16px;
+
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   FAIXA DE ACOMPANHAMENTO (no cabeçalho)
+========================================= */
+
+.faixa-status {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 11px 24px;
+
+    background: var(--verde-escuro);
+    color: var(--branco);
+    border-radius: 0;
+
+    font-size: 13px;
+    text-align: left;
+}
+
+.faixa-status strong {
+    flex-shrink: 0;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   MODAL DE ACOMPANHAMENTO DO PEDIDO
+========================================= */
+
+#lista-status {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 20px 0;
+}
+
+.pedido-status {
+    padding: 16px;
+
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 18px;
+}
+
+.pedido-status-topo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.pedido-status-topo h3 {
+    font-size: 19px;
+    color: var(--primaria-escura);
+}
+
+.pedido-status-topo span {
+    font-size: 12px;
+    color: var(--texto-secundario);
+    font-weight: 700;
+}
+
+.modal-status .pedido-status-mensagem {
+    margin: 6px 0 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--verde-escuro);
+}
+
+.passos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+.passos li {
+    padding-top: 12px;
+    border-top: 5px solid var(--borda);
+
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--texto-secundario);
+    text-align: center;
+}
+
+.passos li.feito {
+    border-top-color: var(--verde);
+    color: var(--verde-escuro);
+}
+
+.passos li.atual {
+    border-top-color: var(--verde-escuro);
+    color: var(--verde-escuro);
+}
+
+.pedido-status-itens {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    padding-top: 12px;
+    border-top: 1px dashed var(--borda);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pedido-status-itens small {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primaria-escura);
+    overflow-wrap: anywhere;
+}
+
+.pedido-status-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--borda);
+
+    font-weight: 700;
+}
+
+.pedido-status-total strong {
+    font-family: var(--fonte-destaque);
+    font-size: 19px;
+    color: var(--verde-escuro);
+}
+
+@media (max-width: 480px) {
+
+    .faixa-status {
+        padding: 10px 15px;
+    }
+}

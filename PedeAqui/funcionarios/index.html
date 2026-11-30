@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f3">
+  <title>Painel da cozinha | Cantina da Rose</title>
+  <link rel="stylesheet" href="../css/funcionarios.css">
+  <script src="../js/funcionarios.js" defer></script>
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="largura">
+      <p class="marca">Cantina da Rose</p>
+      <h1>Painel da cozinha</h1>
+    </div>
+  </header>
+  <main class="largura">
+    <p id="erro" class="erro" role="alert" hidden></p>
+    <p id="aviso" class="sr-only" role="status"></p>
+    <div class="quadro">
+      <section class="coluna novos" aria-labelledby="titulo-recebido">
+        <h2 id="titulo-recebido">Novos pedidos <span id="contagem-recebido">0</span></h2>
+        <div class="pedidos" id="recebido"></div>
+      </section>
+      <section class="coluna preparo" aria-labelledby="titulo-preparo">
+        <h2 id="titulo-preparo">Em preparo <span id="contagem-preparo">0</span></h2>
+        <div class="pedidos" id="preparo"></div>
+      </section>
+      <section class="coluna prontos" aria-labelledby="titulo-pronto">
+        <h2 id="titulo-pronto">Prontos e entregues <span id="contagem-pronto">0</span></h2>
+        <div class="pedidos" id="pronto"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

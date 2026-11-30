@@ -1797,3 +1797,35 @@ dialog::backdrop {
         font-size: 21px;
     }
 }
+
+
+/* =========================================
+   CRÉDITOS DAS IMAGENS
+========================================= */
+
+.link-creditos {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--texto-secundario);
+    font-size: 11px;
+    text-decoration: underline;
+}
+
+.creditos h2 {
+    margin: 18px 0 10px;
+    color: var(--primaria-escura);
+}
+
+.creditos a {
+    color: var(--verde-escuro);
+}
+
+.lista-creditos {
+    margin-top: 18px;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+}

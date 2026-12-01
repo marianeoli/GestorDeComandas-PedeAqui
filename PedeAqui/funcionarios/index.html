@@ -10,28 +10,88 @@
 </head>
 <body>
   <header class="cabecalho">
-    <div class="largura">
-      <p class="marca">Cantina da Rose</p>
-      <h1>Painel da cozinha</h1>
+    <div class="largura barra">
+      <div>
+        <p class="marca">Cantina da Rose</p>
+        <h1>Painel da cozinha</h1>
+      </div>
+      <div class="usuario" id="usuario" hidden>
+        <button type="button" class="acao-secundaria" id="abrir-novo">Novo pedido</button>
+        <span class="nome-funcionario" id="nome-funcionario"></span>
+        <button type="button" class="acao-secundaria" id="sair">Sair</button>
+      </div>
     </div>
   </header>
   <main class="largura">
-    <p id="erro" class="erro" role="alert" hidden></p>
-    <p id="aviso" class="sr-only" role="status"></p>
-    <div class="quadro">
-      <section class="coluna novos" aria-labelledby="titulo-recebido">
-        <h2 id="titulo-recebido">Novos pedidos <span id="contagem-recebido">0</span></h2>
-        <div class="pedidos" id="recebido"></div>
-      </section>
-      <section class="coluna preparo" aria-labelledby="titulo-preparo">
-        <h2 id="titulo-preparo">Em preparo <span id="contagem-preparo">0</span></h2>
-        <div class="pedidos" id="preparo"></div>
-      </section>
-      <section class="coluna prontos" aria-labelledby="titulo-pronto">
-        <h2 id="titulo-pronto">Prontos e entregues <span id="contagem-pronto">0</span></h2>
-        <div class="pedidos" id="pronto"></div>
-      </section>
-    </div>
+
+    <!-- Login: o painel só abre para funcionários -->
+    <section class="login" id="tela-login" aria-labelledby="titulo-login" hidden>
+      <h2 id="titulo-login">Entrar</h2>
+      <p class="pedido-meta">Acesso restrito à equipe.</p>
+      <form id="form-login">
+        <label class="campo">Usuário
+          <input id="login" name="login" autocomplete="username" maxlength="50" required>
+        </label>
+        <label class="campo">Senha
+          <input id="senha" name="senha" type="password" autocomplete="current-password" maxlength="200" required>
+        </label>
+        <p id="erro-login" class="erro" role="alert" hidden></p>
+        <button type="submit" class="acao" id="entrar">Entrar</button>
+      </form>
+    </section>
+
+    <section id="tela-painel" hidden>
+      <p id="erro" class="erro" role="alert" hidden></p>
+      <p id="aviso" class="sr-only" role="status"></p>
+
+      <nav class="abas" id="abas" aria-label="Filtrar pedidos">
+        <button type="button" class="aba" data-filtro="todos">Todos <span id="contagem-aba-todos">0</span></button>
+        <button type="button" class="aba" data-filtro="pendentes">Pendentes <span id="contagem-aba-pendentes">0</span></button>
+        <button type="button" class="aba" data-filtro="producao">Em produção <span id="contagem-aba-producao">0</span></button>
+        <button type="button" class="aba" data-filtro="finalizados">Finalizados <span id="contagem-aba-finalizados">0</span></button>
+      </nav>
+
+      <div class="quadro" id="quadro">
+        <section class="coluna novos" id="secao-recebido" aria-labelledby="titulo-recebido">
+          <h2 id="titulo-recebido">Novos pedidos <span id="contagem-recebido">0</span></h2>
+          <div class="pedidos" id="recebido"></div>
+        </section>
+        <section class="coluna preparo" id="secao-preparo" aria-labelledby="titulo-preparo">
+          <h2 id="titulo-preparo">Em preparo <span id="contagem-preparo">0</span></h2>
+          <div class="pedidos" id="preparo"></div>
+        </section>
+        <section class="coluna prontos" id="secao-pronto" aria-labelledby="titulo-pronto">
+          <h2 id="titulo-pronto">Prontos e entregues <span id="contagem-pronto">0</span></h2>
+          <div class="pedidos" id="pronto"></div>
+        </section>
+      </div>
+    </section>
   </main>
+
+  <!-- Fluxo assistido: o funcionário faz o pedido pelo cliente -->
+  <dialog id="modal-novo" aria-labelledby="titulo-novo">
+    <form id="form-novo">
+      <div class="modal-topo">
+        <h2 id="titulo-novo">Novo pedido pela equipe</h2>
+        <button type="button" class="acao-secundaria" id="fechar-novo" aria-label="Fechar">&times;</button>
+      </div>
+
+      <p id="erro-novo" class="erro" role="alert" hidden></p>
+
+      <label class="campo">Mesa
+        <select id="novo-mesa" required></select>
+      </label>
+
+      <div id="novo-itens"></div>
+
+      <label class="campo">Observação do pedido
+        <input id="novo-obs" maxlength="255">
+      </label>
+
+      <p class="total-novo">Total <strong id="novo-total">R$ 0,00</strong></p>
+
+      <button type="submit" class="acao" id="enviar-novo">Enviar para a cozinha</button>
+    </form>
+  </dialog>
 </body>
 </html>

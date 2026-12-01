@@ -27,6 +27,16 @@ function desenhar() {
   grade.replaceChildren();
   mostrar(avisoEndereco, "");
 
+  if (typeof qrcode === "undefined") {
+    mostrar(erroQr, "A biblioteca de QR Code não foi carregada (arquivo js/vendor/qrcode.js). " +
+      "Copie de novo a pasta PedeAqui mais recente para o htdocs e aperte Ctrl+F5.");
+    return;
+  }
+  if (mesas.length === 0) {
+    mostrar(erroQr, "Nenhuma mesa cadastrada no banco (tabela mesas).");
+    return;
+  }
+
   let base;
   try {
     base = new URL(campoEndereco.value.trim());
@@ -83,10 +93,16 @@ async function carregar() {
       mostrar(erroQr, "Entre no painel da equipe primeiro e depois volte a esta página.");
       return;
     }
+    if (resposta.status === 404) {
+      mostrar(erroQr, "O arquivo api/painel_mesas.php não existe no servidor. " +
+        "Copie de novo a pasta PedeAqui mais recente para o htdocs e aperte Ctrl+F5.");
+      return;
+    }
     if (!resposta.ok || dados === null) {
       mostrar(erroQr, dados?.erro ?? "Não foi possível carregar as mesas. Abra o site pelo Apache (http://localhost/PedeAqui/...).");
       return;
     }
+    mostrar(erroQr, "");
     mesas = dados.mesas;
     desenhar();
   } catch {

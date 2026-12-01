@@ -15,6 +15,7 @@ Tempo estimado: 20 a 30 minutos.
    2. `banco/02_dados_teste.sql`
    - [ ] Na lateral do phpMyAdmin aparece o banco `pedeaqui` com **7 tabelas**.
 4. **Copie a pasta `PedeAqui`** para `C:\xampp\htdocs\` (aceite substituir os arquivos).
+   - **Depois de copiar, no navegador aperte `Ctrl + F5`** em cada página do site. Sem isso o navegador pode mostrar a versão antiga guardada (botões sem cor, sem o link *QR Codes*).
 5. **Crie o `config.php`:** dentro de `C:\xampp\htdocs\PedeAqui\api\`, copie `config.example.php` e cole com o nome **`config.php`**.
    - Se o MySQL do seu XAMPP tem senha, escreva-a no `config.php`. No XAMPP padrão não precisa mudar nada.
 
@@ -114,6 +115,7 @@ Deixe as duas janelas **lado a lado** e **visíveis** (uma aba escondida em segu
 ## Parte 7 — QR Codes das mesas
 
 1. No painel, clique em **QR Codes**.
+   - O botão fica no canto superior direito, ao lado de *Novo pedido*. Se ele não aparecer, a cópia da pasta está antiga: copie de novo e aperte `Ctrl + F5`. Você também pode abrir direto `http://localhost/PedeAqui/funcionarios/qrcodes.html` (precisa estar logada no painel).
    - [ ] Aparecem **5 cartões** (Mesa 1 a 5), cada um com um QR Code.
    - [ ] Aparece um aviso amarelo dizendo que `localhost` só funciona neste computador.
 2. **Teste com o celular:**

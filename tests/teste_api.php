@@ -134,7 +134,7 @@ caso('Envio fora do formato JSON é recusado (CSRF)', 'HTTP 415', $c === 415, "H
 
 /* ---------- Segurança: proteção por login ---------- */
 
-foreach (['painel_pedidos.php' => 'GET', 'painel_status.php' => 'POST', 'painel_novo_pedido.php' => 'GET'] as $arq => $m) {
+foreach (['painel_pedidos.php' => 'GET', 'painel_status.php' => 'POST', 'painel_novo_pedido.php' => 'GET', 'painel_mesas.php' => 'GET'] as $arq => $m) {
     [$c] = http($m, "$base/$arq", $m === 'POST' ? ['id' => 1, 'acao' => 'iniciar'] : null);
     caso("Sem login, $arq é bloqueado", 'HTTP 401 (100% dos casos)', $c === 401, "HTTP $c");
 }
@@ -144,6 +144,18 @@ caso('Senha errada não entra', 'HTTP 401', $c === 401, "HTTP $c");
 caso('Usuário inexistente não entra', 'HTTP 401', $c === 401, "HTTP $c");
 [$c, $d] = http('POST', "$base/login.php", ['login' => $login, 'senha' => $senha], true);
 caso('Login correto entra', 'HTTP 200 e nome do funcionário', $c === 200 && !empty($d['nome']), "HTTP $c, " . ($d['nome'] ?? '?'));
+
+/* ---------- QR Codes: cada mesa tem um token que abre o cardápio daquela mesa ---------- */
+
+[$c, $d] = http('GET', "$base/painel_mesas.php", null, true);
+$mesasQr = $d['mesas'] ?? [];
+$tokensOk = $c === 200 && count($mesasQr) > 0;
+foreach ($mesasQr as $m) {
+    [$cm, $dm] = http('GET', "$base/cardapio.php?mesa=" . $m['qr_token']);
+    $tokensOk = $tokensOk && $cm === 200 && ($dm['mesa']['numero'] ?? 0) === $m['numero'];
+}
+caso('Token de cada mesa abre o cardápio da própria mesa', 'todas as mesas: HTTP 200 e número da mesa igual',
+    $tokensOk, count($mesasQr) . ' mesas verificadas' . ($tokensOk ? '' : ', alguma falhou'));
 
 /* ---------- Status: sincronia cliente x funcionário (meta: 100%) ---------- */
 

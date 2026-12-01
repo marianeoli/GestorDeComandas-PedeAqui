@@ -12,7 +12,9 @@ PedeAqui/
   index.html, js/cliente.js        cardápio, comanda e acompanhamento do pedido (cliente)
   creditos.html                    créditos das fotos (licenças CC BY / CC BY-SA)
   funcionarios/index.html          painel da equipe (login + kanban)
-  js/funcionarios.js               lógica do painel
+  funcionarios/qrcodes.html        gera e imprime os QR Codes das mesas
+  js/funcionarios.js, js/qrcodes.js  lógica das telas da equipe
+  js/vendor/qrcode.js              biblioteca de QR Code (qrcode-generator, licença MIT)
   api/                             servidor PHP (a única parte que fala com o banco)
 banco/                             scripts MySQL (schema, dados de teste, consultas)
 docs/                              diagrama ER e protótipos do Figma
@@ -24,8 +26,9 @@ tests/teste_api.php                testes automáticos (casos da Seção 5.4 do 
 1. Inicie **Apache** e **MySQL** no XAMPP.
 2. Importe `banco/01_schema.sql` e depois `banco/02_dados_teste.sql` (veja a seção *Banco de dados* abaixo).
 3. Copie a pasta `PedeAqui` para `C:\xampp\htdocs\PedeAqui`.
-4. Em `PedeAqui/api/`, copie `config.example.php` para **`config.php`** e ajuste o usuário e a senha do banco.
-   No XAMPP padrão basta `usuario => 'root'` e `senha => ''`. O `config.php` está no `.gitignore` e **não deve ir para o GitHub**.
+4. Em `PedeAqui/api/`, copie `config.example.php` para **`config.php`** (é uma **cópia**: o `config.example.php` continua lá).
+   O exemplo já vem com o padrão do XAMPP (`root` e senha vazia), então normalmente não precisa editar nada.
+   Se o seu MySQL tem senha, coloque-a no `config.php`. Ele está no `.gitignore` e **não deve ir para o GitHub**.
 5. Abra:
    - **Cliente:** `http://localhost/PedeAqui/index.html?mesa=TOKEN_DA_MESA`
    - **Equipe:** `http://localhost/PedeAqui/funcionarios/index.html` (usuário `rose`, senha `senha123`)
@@ -40,8 +43,39 @@ O `TOKEN_DA_MESA` é o `qr_token` da tabela `mesas` (`SELECT numero, qr_token FR
 | 4 | `0d9bacde136c245cfa060972a9b65afe` |
 | 5 | `e8769beb480408b7dfd2a3fbd9b1cdee` |
 
-Para o QR Code de verdade, gere um QR com o endereço completo (ex.: `https://seu-site/index.html?mesa=TOKEN`) em qualquer gerador e imprima um por mesa.
 **Em produção, gere tokens aleatórios** (os de teste são previsíveis) e troque a senha da funcionária.
+
+## QR Code das mesas (como ligar a mesa ao QR Code)
+
+A ligação é o `qr_token` da tabela `mesas`: o QR Code é só o endereço do cardápio com o token da mesa no final
+(`http://ENDERECO/PedeAqui/index.html?mesa=TOKEN`). Quando o cliente abre o link, o site descobre a mesa pelo token.
+
+Para gerar e imprimir os QR Codes, entre no painel e clique em **QR Codes** (ou abra `funcionarios/qrcodes.html`):
+
+1. Confira o campo **Endereço do cardápio**. É o endereço que o celular do cliente vai abrir.
+2. Clique em **Imprimir** e cole um QR em cada mesa (o número da mesa vem escrito no cartão).
+
+**Importante: o celular não abre `localhost`.** `localhost` é o próprio aparelho. Para o celular abrir o site:
+
+- **Teste em casa ou na sala:** conecte o celular no **mesmo Wi-Fi** do computador, descubra o IP do computador (`ipconfig`, procure *Endereço IPv4*, algo como `192.168.0.10`) e use `http://192.168.0.10/PedeAqui/index.html` no campo de endereço da página de QR Codes.
+  Se não abrir, libere o Apache no Firewall do Windows.
+- **Uso de verdade na cantina:** o site precisa estar em uma hospedagem com endereço na internet (ex.: `https://cantinadarose.exemplo.com/index.html`). Use esse endereço no campo antes de imprimir; QR Codes impressos com endereço de teste deixam de funcionar quando o IP mudar.
+
+## Se algo não funcionar
+
+Testando no próprio computador, a tela mostra o **motivo real** do erro. Os mais comuns:
+
+| O que aparece | Causa | O que fazer |
+|---|---|---|
+| "Falta o arquivo PedeAqui/api/config.php" | o `config.php` não existe | copie `config.example.php` para `config.php` (passo 4) |
+| `Access denied for user ...` | usuário ou senha do banco errados | ajuste `usuario` e `senha` no `config.php` |
+| `Unknown database 'pedeaqui'` ou `Table ... doesn't exist` | os scripts do banco não foram importados | importe `01_schema.sql` e depois `02_dados_teste.sql` |
+| "O servidor não respondeu como esperado" | o site foi aberto sem o PHP (arquivo direto, Live Server) | abra por `http://localhost/PedeAqui/...` com o Apache ligado |
+| "Sem conexão com o servidor" | Apache desligado ou endereço errado | ligue o Apache e confira o endereço |
+| Acentos estranhos (`PorÃ§Ãµes`) | banco importado com codificação errada | importe de novo os dois scripts (agora já declaram UTF-8) |
+
+Para ver o erro de verdade, abra direto `http://localhost/PedeAqui/api/cardapio.php` no navegador.
+Para quem acessa de outro aparelho, o site mostra só uma mensagem genérica (os detalhes do banco não vazam para os clientes).
 
 ## O que cada parte faz
 
@@ -60,6 +94,7 @@ Sem QR Code válido o cardápio abre, mas o envio do pedido é bloqueado.
 | `painel_pedidos.php` | GET | login | pedidos abertos e contadores |
 | `painel_status.php` | POST | login | avança ou cancela (`iniciar`, `pronto`, `entregar`, `encerrar`, `cancelar`) |
 | `painel_novo_pedido.php` | GET / POST | login | mesas e criação de pedido pela equipe |
+| `painel_mesas.php` | GET | login | mesas com o `qr_token` (usado para gerar os QR Codes) |
 
 ### Decisões de segurança
 

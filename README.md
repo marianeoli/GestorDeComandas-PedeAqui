@@ -1,8 +1,102 @@
-# Banco de dados — PedeAqui (Cantina da Rose)
+# PedeAqui — Cantina da Rose
+
+Protótipo de autoatendimento e gestão de comandas via QR Code (disciplina de Gerência de Projetos, IFNMG Januária).
+O cliente lê o QR Code da mesa, escolhe e personaliza o pedido e acompanha o status no celular; a equipe recebe, atualiza e encerra os pedidos em um painel.
+
+**Tecnologias:** HTML, CSS e JavaScript na interface, PHP no servidor e MySQL (decisão PCGDP-7).
+
+## Estrutura
+
+```
+PedeAqui/
+  index.html, js/cliente.js        cardápio, comanda e acompanhamento do pedido (cliente)
+  creditos.html                    créditos das fotos (licenças CC BY / CC BY-SA)
+  funcionarios/index.html          painel da equipe (login + kanban)
+  js/funcionarios.js               lógica do painel
+  api/                             servidor PHP (a única parte que fala com o banco)
+banco/                             scripts MySQL (schema, dados de teste, consultas)
+docs/                              diagrama ER e protótipos do Figma
+tests/teste_api.php                testes automáticos (casos da Seção 5.4 do Trabalho 1)
+```
+
+## Como rodar (XAMPP)
+
+1. Inicie **Apache** e **MySQL** no XAMPP.
+2. Importe `banco/01_schema.sql` e depois `banco/02_dados_teste.sql` (veja a seção *Banco de dados* abaixo).
+3. Copie a pasta `PedeAqui` para `C:\xampp\htdocs\PedeAqui`.
+4. Em `PedeAqui/api/`, copie `config.example.php` para **`config.php`** e ajuste o usuário e a senha do banco.
+   No XAMPP padrão basta `usuario => 'root'` e `senha => ''`. O `config.php` está no `.gitignore` e **não deve ir para o GitHub**.
+5. Abra:
+   - **Cliente:** `http://localhost/PedeAqui/index.html?mesa=TOKEN_DA_MESA`
+   - **Equipe:** `http://localhost/PedeAqui/funcionarios/index.html` (usuário `rose`, senha `senha123`)
+
+O `TOKEN_DA_MESA` é o `qr_token` da tabela `mesas` (`SELECT numero, qr_token FROM mesas;`). Nos dados de teste:
+
+| Mesa | Token |
+|---|---|
+| 1 | `36236072bb71c6fc64d6c22251b6154b` |
+| 2 | `ebc60883c1e7a56fa891aebc15a1c623` |
+| 3 | `eb10e8fea9e9bd5867710e2c333f80bd` |
+| 4 | `0d9bacde136c245cfa060972a9b65afe` |
+| 5 | `e8769beb480408b7dfd2a3fbd9b1cdee` |
+
+Para o QR Code de verdade, gere um QR com o endereço completo (ex.: `https://seu-site/index.html?mesa=TOKEN`) em qualquer gerador e imprima um por mesa.
+**Em produção, gere tokens aleatórios** (os de teste são previsíveis) e troque a senha da funcionária.
+
+## O que cada parte faz
+
+**Cliente** (sem login, identificado pela mesa do QR Code): cardápio por categorias vindo do banco, busca, personalização do item, observações, comanda, envio do pedido e tela *Acompanhe seu pedido* (Recebido → Em preparo → Pronto → Entregue), atualizada a cada 4 s.
+Sem QR Code válido o cardápio abre, mas o envio do pedido é bloqueado.
+
+**Equipe** (exige login): kanban com *Novos pedidos*, *Em preparo* e *Prontos e entregues*, abas com contadores, cronômetro por pedido, selo **Atrasado** (mais de 10 min em preparo; ajustável em `minutos_atraso`), botões *Iniciar preparo*, *Marcar como pronto*, *Confirmar entrega* e *Encerrar comanda*, cancelamento e **novo pedido pela equipe** (fluxo assistido, `origem = funcionario`).
+
+### API (`PedeAqui/api/`)
+
+| Arquivo | Método | Acesso | Função |
+|---|---|---|---|
+| `cardapio.php` | GET | público | categorias e produtos disponíveis; valida `?mesa=` |
+| `pedido.php` | POST / GET | mesa (QR) | cria pedido / consulta o status dos pedidos da mesa |
+| `login.php`, `logout.php` | POST | — | sessão do funcionário |
+| `painel_pedidos.php` | GET | login | pedidos abertos e contadores |
+| `painel_status.php` | POST | login | avança ou cancela (`iniciar`, `pronto`, `entregar`, `encerrar`, `cancelar`) |
+| `painel_novo_pedido.php` | GET / POST | login | mesas e criação de pedido pela equipe |
+
+### Decisões de segurança
+
+- O **preço é calculado no servidor** a partir do banco; o navegador só diz *o quê* e *quanto*.
+- Pedido e itens são gravados em **transação**; todas as consultas usam *prepared statements*.
+- O status só avança na ordem do ciclo (o `UPDATE` confere o status atual), o que também evita clique duplo e conflito entre dois funcionários.
+- Senha conferida com `password_verify`; sessão com cookie `HttpOnly` e `session_regenerate_id` no login.
+- Os `POST` exigem `Content-Type: application/json`, o que bloqueia formulários de outros sites (CSRF).
+- `api/.htaccess` impede abrir `config.php` e `lib.php` pelo navegador.
+
+## Testes
+
+Com o banco importado e o Apache ligado:
+
+```bash
+php tests/teste_api.php
+# ou, informando URL, login, senha e token da mesa 1:
+php tests/teste_api.php http://localhost/PedeAqui/api rose senha123 36236072bb71c6fc64d6c22251b6154b
+```
+
+A saída vem no formato do modelo de relatório de testes (*caso, esperado, obtido, status*) e cobre as métricas da Seção 5.4: funcionalidade, precisão, desempenho, status (sincronia cliente-funcionário) e segurança (login).
+**Atenção:** o script cria pedidos de verdade na mesa 1 e os cancela ou encerra no final; use só em banco de teste.
+
+As métricas de **eficiência** (tempo de conclusão), **satisfação** e **aprendizado** dependem de teste com pessoas e não são automatizáveis.
+
+## Pendências conhecidas
+
+- `bolinho-chuva.jpg` e `brownie.jpg` estão sem origem/licença documentada (veja `PedeAqui/assets/imagens/FONTES.md`).
+- A tela de novo pedido pela equipe é uma primeira versão funcional; o desenho da Geovana (PCGDP-4) pode pedir ajustes.
+- No pedido pela equipe, cada produto tem uma só combinação de adicionais; para dois lanches diferentes do mesmo item, use a observação do item ou faça outro pedido.
+- Fora do escopo desta fase (Relatório 2, PCGDP-11): histórico de pedidos por mesa e horários de pico.
+
+## Banco de dados
 
 Banco **MySQL**, modelado a partir de um diagrama ER com 7 entidades. Testado em MariaDB 10.11, que é o que o XAMPP instala, e compatível com MySQL 5.7+.
 
-## Como instalar (XAMPP)
+### Como instalar (XAMPP)
 
 1. Abra o XAMPP e inicie **Apache** e **MySQL**.
 2. Acesse `http://localhost/phpmyadmin` → aba **Importar**.
@@ -20,7 +114,7 @@ mysql -u root < banco/02_dados_teste.sql
 
 Os scripts podem ser executados de novo a qualquer momento: eles apagam e recriam as tabelas (**isso apaga os dados**).
 
-## Tabelas
+### Tabelas
 
 | Tabela | Função |
 |---|---|
@@ -34,7 +128,7 @@ Os scripts podem ser executados de novo a qualquer momento: eles apagam e recria
 
 Relacionamentos (1 → N): mesa→pedidos, cliente→pedidos, funcionário→pedidos, pedido→itens, produto→itens, categoria→produtos.
 
-## Observações
+### Observações
 
 - **`senha_hash`.** Guarda o hash gerado por `password_hash()` do PHP; a conferência é feita com `password_verify()`. Senha em texto puro não deve ir para o banco e nem para o Github.
 - **`pedidos.cliente_id` e `funcionario_id` aceitam nulo.** O cliente não faz login, então o pedido pode não ter cliente; e um pedido só tem funcionário depois que a equipe mexe nele ou quando ele faz o pedido pelo cliente (fluxo assistido).
@@ -43,14 +137,14 @@ Relacionamentos (1 → N): mesa→pedidos, cliente→pedidos, funcionário→ped
 - **`personalizacao` e `opcoes` são JSON.** Evita criar tabelas extras de opções por enquanto.
 - Nenhum campo novo foi acrescentado além dos do diagrama, exceto as chaves estrangeiras e a coluna `produtos.categoria_id`, que o diagrama representa pela linha de relacionamento.
 
-## Usuário de teste
+### Usuário de teste
 
 - Login: `rose`
 - Senha: `senha123`
 
 **Troque a senha** antes de usar fora do ambiente local.
 
-## Dicas para o PHP
+### Dicas para o PHP
 
 - Use sempre *prepared statements* (PDO) com os `?` do `03_consultas.sql`.
 - Ao criar um pedido, leia o preço do produto **no banco** e não do navegador, e faça os INSERTs do pedido e dos itens dentro de uma transação.

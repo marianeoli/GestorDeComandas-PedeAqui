@@ -3,7 +3,7 @@
 // Os pedidos vêm do banco pela API (../api/). O navegador só exibe e pede a mudança de status;
 // quem decide se a mudança é válida é o servidor.
 const API = "../api/";
-const INTERVALO = 4000; // consulta ao servidor (o Relatório 2 prevê de 3 a 5 segundos)
+const INTERVALO = 4000; // consulta ao servidor (banco/03_consultas.sql prevê de 3 a 5 s)
 const colunas = ["recebido", "preparo", "pronto"];
 const etapas = new Map([
   ["recebido", { coluna: "recebido", rotulo: "Iniciar preparo", acao: "iniciar" }],

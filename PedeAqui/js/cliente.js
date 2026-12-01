@@ -14,7 +14,7 @@ const $ = id => document.getElementById(id);
 const tokenMesa = (new URLSearchParams(location.search).get("mesa") || "").trim();
 const chaveComanda = `pedeaqui_comanda_${tokenMesa || "sem-mesa"}`;
 
-// Consulta ao status do pedido (o Relatório 2 prevê de 3 a 5 segundos).
+// Consulta ao status do pedido a cada 4 s (banco/03_consultas.sql prevê de 3 a 5 s).
 const INTERVALO_STATUS = 4000;
 
 // Preenchidos com os dados que vêm do banco (api/cardapio.php).

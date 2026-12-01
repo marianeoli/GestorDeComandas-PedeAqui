@@ -71,6 +71,11 @@ async function chamarApi(arquivo, corpo) {
     // resposta sem JSON: tratada abaixo
   }
 
+  if (resposta.ok && dados === null) {
+    throw new Error(
+      "O servidor não respondeu como esperado. Abra o site pelo Apache (http://localhost/PedeAqui/...), e não direto do arquivo ou por outra extensão de editor.");
+  }
+
   if (!resposta.ok) {
     const falha = new Error(dados?.erro ?? "Não foi possível concluir. Tente novamente.");
     falha.status = resposta.status;

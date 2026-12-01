@@ -11,7 +11,18 @@
 const $ = id => document.getElementById(id);
 
 // A mesa vem do QR Code: https://.../index.html?mesa=TOKEN
-const tokenMesa = (new URLSearchParams(location.search).get("mesa") || "").trim();
+// O token fica guardado durante a visita: assim, ao abrir os créditos e voltar, a mesa não se perde.
+let tokenMesa = (new URLSearchParams(location.search).get("mesa") || "").trim();
+
+try {
+    if (tokenMesa) {
+        sessionStorage.setItem("pedeaqui_mesa", tokenMesa);
+    } else {
+        tokenMesa = sessionStorage.getItem("pedeaqui_mesa") || "";
+    }
+} catch {
+    // navegador sem armazenamento: continua só com o token da URL
+}
 const chaveComanda = `pedeaqui_comanda_${tokenMesa || "sem-mesa"}`;
 
 // Consulta ao status do pedido a cada 4 s (banco/03_consultas.sql prevê de 3 a 5 s).
@@ -146,6 +157,11 @@ async function chamarApi(caminho, corpo) {
         // resposta sem JSON: tratada abaixo
     }
 
+    if (resposta.ok && dados === null) {
+        throw new Error(
+            "O servidor não respondeu como esperado. Abra o site pelo Apache (http://localhost/PedeAqui/...), e não direto do arquivo ou por outra extensão de editor.");
+    }
+
     if (!resposta.ok) {
         const erro = new Error(
             (dados && dados.erro) ||
@@ -176,7 +192,9 @@ function slugDaCategoria(nome) {
         .replace(/^-|-$/g, "");
 }
 
-function mostrarErroCardapio() {
+function mostrarErroCardapio(motivo) {
+    $("erro-cardapio-texto").textContent =
+        motivo || "Verifique sua conexão e tente de novo.";
     $("lista-produtos").innerHTML = "";
     $("nenhum-produto").hidden = true;
     $("contador-produtos").textContent = "";
@@ -196,6 +214,7 @@ async function carregarCardapio() {
     }
 
     let dados = null;
+    let motivo = "";
 
     try {
 
@@ -205,6 +224,8 @@ async function carregarCardapio() {
         );
 
     } catch (erro) {
+
+        motivo = erro.message;
 
         // QR Code que não existe: mostra o cardápio, mas sem permitir enviar pedido.
         if (tokenMesa && erro.status === 404) {
@@ -223,7 +244,7 @@ async function carregarCardapio() {
     }
 
     if (!dados) {
-        mostrarErroCardapio();
+        mostrarErroCardapio(motivo);
         return false;
     }
 

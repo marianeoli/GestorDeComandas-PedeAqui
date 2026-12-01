@@ -30,7 +30,13 @@ function falhar(int $codigo, string $mensagem)
 // Qualquer erro inesperado (ex.: banco fora do ar) vira 500 genérico; o detalhe vai só para o log do servidor.
 set_exception_handler(function (Throwable $e) {
     error_log('[PedeAqui] ' . get_class($e) . ': ' . $e->getMessage());
-    falhar(500, 'Erro interno. Tente novamente em instantes.');
+    // Quem testa no PRÓPRIO computador (localhost) vê o motivo real na tela, para achar o problema
+    // (ex.: usuário/senha do banco errados, banco não importado). Para os demais fica a mensagem genérica,
+    // pois detalhes do banco não devem aparecer para os clientes.
+    $local = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+    falhar(500, $local
+        ? 'Erro no servidor: ' . $e->getMessage()
+        : 'Erro interno. Tente novamente em instantes.');
 });
 
 function exigir_metodo(string ...$permitidos): void
@@ -77,7 +83,7 @@ function config(): array
         $arquivo = __DIR__ . '/config.php';
         if (!is_file($arquivo)) {
             error_log('[PedeAqui] api/config.php não existe. Copie config.example.php para config.php.');
-            falhar(500, 'Servidor sem configuração. Avise a equipe.');
+            falhar(500, 'Falta o arquivo PedeAqui/api/config.php. Copie o config.example.php para config.php e ajuste a senha do banco.');
         }
         $cfg = require $arquivo;
     }

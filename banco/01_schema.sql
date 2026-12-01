@@ -4,6 +4,9 @@
 -- Baseado no diagrama ER com 7 entidades (PCGDP-8).
 -- ============================================================
 
+-- Declara a codificação do arquivo (sem isso, acentos podem ser gravados errado, ex.: "PorÃ§Ãµes")
+SET NAMES utf8mb4;
+
 CREATE DATABASE IF NOT EXISTS pedeaqui
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;

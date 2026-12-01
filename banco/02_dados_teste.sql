@@ -7,6 +7,9 @@
 -- As fotos ficam em PedeAqui/assets/imagens/ (créditos em FONTES.md); o caminho em "foto" é relativo a PedeAqui/.
 -- ============================================================
 
+-- Declara a codificação do arquivo (sem isso, acentos podem ser gravados errado, ex.: "PorÃ§Ãµes")
+SET NAMES utf8mb4;
+
 USE pedeaqui;
 
 -- Mesas (o qr_token de teste é fixo para facilitar; em produção gere valores aleatórios)

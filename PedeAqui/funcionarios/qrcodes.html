@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f3">
+  <title>QR Codes das mesas | Cantina da Rose</title>
+  <link rel="stylesheet" href="../css/funcionarios.css">
+  <script src="../js/vendor/qrcode.js" defer></script>
+  <script src="../js/qrcodes.js" defer></script>
+</head>
+<body>
+  <header class="cabecalho nao-imprimir">
+    <div class="largura barra">
+      <div>
+        <p class="marca">Cantina da Rose</p>
+        <h1>QR Codes das mesas</h1>
+      </div>
+      <div class="usuario">
+        <a class="acao-secundaria" href="index.html">&larr; Voltar ao painel</a>
+        <button type="button" class="acao-secundaria" id="imprimir">Imprimir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="largura">
+    <section class="nao-imprimir" aria-labelledby="titulo-endereco">
+      <h2 id="titulo-endereco" class="titulo-simples">Endereço do cardápio</h2>
+      <p class="pedido-meta">
+        Cada QR Code abre este endereço com o código da mesa no final.
+        Confira o endereço abaixo antes de imprimir: é ele que o celular do cliente vai abrir.
+      </p>
+      <label class="campo">Endereço do cardápio (index.html)
+        <input id="endereco" type="url" inputmode="url" autocomplete="off" spellcheck="false">
+      </label>
+      <p id="aviso-endereco" class="erro" role="alert" hidden></p>
+      <p id="erro-qr" class="erro" role="alert" hidden></p>
+    </section>
+
+    <div class="grade-qr" id="grade-qr" aria-live="polite"></div>
+  </main>
+</body>
+</html>

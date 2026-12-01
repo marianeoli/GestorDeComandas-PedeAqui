@@ -17,12 +17,16 @@
       </div>
       <div class="usuario" id="usuario" hidden>
         <button type="button" class="acao-secundaria" id="abrir-novo">Novo pedido</button>
+        <a class="acao-secundaria" href="qrcodes.html">QR Codes</a>
         <span class="nome-funcionario" id="nome-funcionario"></span>
         <button type="button" class="acao-secundaria" id="sair">Sair</button>
       </div>
     </div>
   </header>
   <main class="largura">
+    <!-- Ficam fora das telas para o erro aparecer mesmo antes do login (ex.: servidor fora do ar) -->
+    <p id="erro" class="erro" role="alert" hidden></p>
+    <p id="aviso" class="sr-only" role="status"></p>
 
     <!-- Login: o painel só abre para funcionários -->
     <section class="login" id="tela-login" aria-labelledby="titulo-login" hidden>
@@ -41,9 +45,6 @@
     </section>
 
     <section id="tela-painel" hidden>
-      <p id="erro" class="erro" role="alert" hidden></p>
-      <p id="aviso" class="sr-only" role="status"></p>
-
       <nav class="abas" id="abas" aria-label="Filtrar pedidos">
         <button type="button" class="aba" data-filtro="todos">Todos <span id="contagem-aba-todos">0</span></button>
         <button type="button" class="aba" data-filtro="pendentes">Pendentes <span id="contagem-aba-pendentes">0</span></button>

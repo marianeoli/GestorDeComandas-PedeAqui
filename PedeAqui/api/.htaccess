@@ -1,4 +1,3 @@
-# Impede que a configuração (senha do banco) e a biblioteca interna sejam abertas pelo navegador.
-<FilesMatch "^(config(\.example)?|lib)\.php$">
+<FilesMatch "^(config(\.example)?|lib|comandas|gestao|delivery)\.php$">
     Require all denied
 </FilesMatch>

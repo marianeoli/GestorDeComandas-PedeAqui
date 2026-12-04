@@ -1,0 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme inline {
+  --color-primary: #E05326;
+  --color-primary-foreground: #FFFFFF;
+  --color-background: #FAFAFA;
+  --color-foreground: #1A1A1A;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #1A1A1A;
+  --color-muted: #F3F3F1;
+  --color-muted-foreground: #737370;
+  --color-border: #E8E8E5;
+  --color-accent: #E05326;
+  --color-accent-foreground: #FFFFFF;
+  --color-status-new: #2563EB;
+  --color-status-prep: #D97706;
+  --color-status-done: #16A34A;
+  --radius-card: 16px;
+}
+
+html, body, #root {
+  height: 100%;
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #FAFAFA;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D1D1CE; border-radius: 2px; }
+
+@layer components {
+  .staff { @apply bg-muted text-foreground; }
+  .staff h1 { @apply text-2xl font-extrabold; }
+  .staff h2 { @apply text-base font-bold; }
+  .panel { @apply rounded-2xl border border-border bg-white p-4 shadow-sm; }
+  .field { @apply flex min-w-0 flex-col gap-1.5 text-sm font-semibold; }
+  .field input, .field textarea, .field select {
+    @apply rounded-xl border border-border bg-white px-3 py-2 text-base font-normal;
+  }
+  .field textarea { @apply min-h-20 resize-y; }
+  .action { @apply cursor-pointer rounded-xl bg-primary px-4 py-2.5 text-sm font-bold whitespace-nowrap text-white hover:brightness-95 disabled:cursor-wait disabled:opacity-60; }
+  .secondary { @apply cursor-pointer rounded-xl border border-border bg-white px-3 py-2 text-sm font-semibold whitespace-nowrap hover:bg-muted disabled:opacity-60; }
+  .status-pill { @apply rounded-full bg-blue-50 px-2 py-1 text-xs font-bold text-blue-700; }
+}

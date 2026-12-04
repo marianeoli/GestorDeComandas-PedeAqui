@@ -1,0 +1,8 @@
+# Faz o navegador conferir com o servidor, a cada visita, se existe versão nova das páginas, estilos e scripts.
+# Evita ficar com o visual antigo (CSS/JS em cache) depois de atualizar o site.
+# Se não houver mudança, o servidor responde "304" e nada é baixado de novo.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|css|js)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>

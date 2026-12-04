@@ -1,371 +1,136 @@
 <?php
-/**
- * PedeAqui - biblioteca compartilhada da API.
- * Funções usadas pelos arquivos da pasta api/ (cardapio.php, pedido.php, login.php, painel_*.php).
- */
 declare(strict_types=1);
 
-// Datas do banco são comparadas entre si (NOW() x criado_em), então o fuso do PHP só precisa ser constante.
-date_default_timezone_set('UTC');
+const METHODS = ['Pix','Dinheiro','Crédito','Débito'];
+const VALID_ROLES = ['admin','staff'];
 
-/* =========================================================
-   1. RESPOSTAS JSON
-========================================================= */
+final class HttpFailure extends RuntimeException {}
 
-function responder(int $codigo, array $dados)
-{
-    http_response_code($codigo);
-    header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: no-store');
-    header('X-Content-Type-Options: nosniff');
-    echo json_encode($dados, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
-    exit;
+function stop(int $status, string $message): void {
+    throw new HttpFailure($message, $status);
 }
 
-function falhar(int $codigo, string $mensagem)
-{
-    responder($codigo, ['erro' => $mensagem]);
-}
-
-// Qualquer erro inesperado (ex.: banco fora do ar) vira 500 genérico; o detalhe vai só para o log do servidor.
-set_exception_handler(function (Throwable $e) {
-    error_log('[PedeAqui] ' . get_class($e) . ': ' . $e->getMessage());
-    // Quem testa no PRÓPRIO computador (localhost) vê o motivo real na tela, para achar o problema
-    // (ex.: usuário/senha do banco errados, banco não importado). Para os demais fica a mensagem genérica,
-    // pois detalhes do banco não devem aparecer para os clientes.
-    $local = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
-    falhar(500, $local
-        ? 'Erro no servidor: ' . $e->getMessage()
-        : 'Erro interno. Tente novamente em instantes.');
-});
-
-function exigir_metodo(string ...$permitidos): void
-{
-    $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-    if (!in_array($metodo, $permitidos, true)) {
-        header('Allow: ' . implode(', ', $permitidos));
-        falhar(405, 'Método não permitido.');
-    }
-}
-
-/**
- * Lê o corpo da requisição como JSON.
- * Exigir "application/json" também protege contra CSRF: um formulário de outro site
- * não consegue enviar esse tipo de conteúdo sem a permissão do navegador (preflight).
- */
-function corpo_json(): array
-{
-    $tipo = $_SERVER['CONTENT_TYPE'] ?? '';
-    if (stripos($tipo, 'application/json') !== 0) {
-        falhar(415, 'Envie o corpo como application/json.');
-    }
-
-    $bruto = file_get_contents('php://input', false, null, 0, 65537);
-    if ($bruto === false || strlen($bruto) > 65536) {
-        falhar(413, 'Corpo da requisição grande demais.');
-    }
-
-    $dados = json_decode($bruto, true);
-    if (!is_array($dados)) {
-        falhar(400, 'JSON inválido.');
-    }
-    return $dados;
-}
-
-/* =========================================================
-   2. CONFIGURAÇÃO E BANCO
-========================================================= */
-
-function config(): array
-{
-    static $cfg = null;
-    if ($cfg === null) {
-        $arquivo = __DIR__ . '/config.php';
-        if (!is_file($arquivo)) {
-            error_log('[PedeAqui] api/config.php não existe. Copie config.example.php para config.php.');
-            falhar(500, 'Falta o arquivo PedeAqui/api/config.php. Copie o config.example.php para config.php e ajuste a senha do banco.');
-        }
-        $cfg = require $arquivo;
-    }
-    return $cfg;
-}
-
-function pdo(): PDO
-{
-    static $pdo = null;
-    if ($pdo === null) {
-        $c = config();
-        $pdo = new PDO(
-            $c['db']['dsn'],
-            $c['db']['usuario'] ?? null,
-            $c['db']['senha'] ?? null,
-            [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES   => false,
-            ]
-        );
-        if (isset($c['apos_conectar']) && is_callable($c['apos_conectar'])) {
-            ($c['apos_conectar'])($pdo);
-        }
-    }
-    return $pdo;
-}
-
-/* =========================================================
-   3. SESSÃO DO FUNCIONÁRIO
-========================================================= */
-
-function iniciar_sessao(): void
-{
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        return;
-    }
-    session_name('pedeaqui');
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path'     => '/',
-        'httponly' => true,
-        'samesite' => 'Lax',
-        'secure'   => !empty($_SERVER['HTTPS']),
+function connect(): PDO {
+    $file = __DIR__ . '/config.php';
+    if (!is_file($file)) stop(503, 'Copie api/config.example.php para api/config.php e configure o MySQL.');
+    $config = require $file;
+    return new PDO($config['db']['dsn'], $config['db']['usuario'], $config['db']['senha'], [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+        PDO::ATTR_STRINGIFY_FETCHES => false,
     ]);
-    session_start();
 }
 
-function funcionario_logado(): ?array
-{
-    iniciar_sessao();
-    if (!isset($_SESSION['func_id'])) {
-        return null;
-    }
-    return ['id' => (int) $_SESSION['func_id'], 'nome' => (string) ($_SESSION['func_nome'] ?? '')];
+function stmt(PDO $db, string $sql, mixed ...$params): PDOStatement {
+    $query = $db->prepare($sql);
+    $query->execute($params);
+    return $query;
 }
-
-function exigir_login(): array
-{
-    $funcionario = funcionario_logado();
-    if ($funcionario === null) {
-        falhar(401, 'Faça login para continuar.');
-    }
-    return $funcionario;
+function rows(PDO $db, string $sql, mixed ...$params): array {
+    return stmt($db, $sql, ...$params)->fetchAll();
 }
-
-/* =========================================================
-   4. VALIDAÇÃO E UTILITÁRIOS
-========================================================= */
-
-/** Texto opcional: remove caracteres de controle, apara espaços e rejeita se passar do limite. */
-function texto_opcional($valor, int $max, string $campo): ?string
-{
-    if ($valor === null) {
-        return null;
-    }
-    if (!is_string($valor)) {
-        falhar(422, "Campo '$campo' inválido.");
-    }
-    $limpo = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $valor);
-    $limpo = trim($limpo ?? '');
-    if ($limpo === '') {
-        return null;
-    }
-    if (mb_strlen($limpo) > $max) {
-        falhar(422, "O campo '$campo' passa de $max caracteres.");
-    }
-    return $limpo;
+function one(PDO $db, string $sql, mixed ...$params): ?array {
+    return stmt($db, $sql, ...$params)->fetch() ?: null;
 }
-
-/** Dinheiro em centavos (inteiro) para somar sem erro de ponto flutuante. */
-function centavos($valor): int
-{
-    return (int) round(((float) $valor) * 100);
+function insert(PDO $db, string $sql, mixed ...$params): int {
+    stmt($db, $sql, ...$params);
+    return (int) $db->lastInsertId();
 }
-
-/** Diferença em segundos entre duas datas 'Y-m-d H:i:s' vindas do banco. */
-function segundos_entre(string $inicio, string $agora): int
-{
-    return max(0, strtotime($agora . ' UTC') - strtotime($inicio . ' UTC'));
+function jsonData(mixed $value): string {
+    return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 }
-
-/* =========================================================
-   5. MESA (QR CODE)
-========================================================= */
-
-function mesa_por_token(string $token): ?array
-{
-    if (!preg_match('/^[A-Za-z0-9]{16,64}$/', $token)) {
-        return null;
+function body(): array {
+    if (strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json') {
+        stop(415, 'Envie os dados em JSON.');
     }
-    $st = pdo()->prepare('SELECT id, numero FROM mesas WHERE qr_token = ?');
-    $st->execute([$token]);
-    $mesa = $st->fetch();
-    return $mesa ? ['id' => (int) $mesa['id'], 'numero' => (int) $mesa['numero']] : null;
+    $raw = file_get_contents('php://input', false, null, 0, 131073);
+    if (strlen($raw) > 131072) stop(413, 'Dados excedem o tamanho permitido.');
+    $value = json_decode($raw, true);
+    if (!is_array($value) || substr(ltrim($raw), 0, 1) !== '{') stop(400, 'Dados inválidos.');
+    return $value;
 }
-
-/* =========================================================
-   6. PEDIDOS
-========================================================= */
-
-/**
- * Cria um pedido com seus itens.
- * - O preço de cada item é calculado AQUI, a partir do banco (produto + adicionais escolhidos).
- * - Pedido e itens são gravados numa transação: ou entra tudo, ou nada.
- *
- * $dados: ['observacao' => ?string, 'itens' => [['produto_id'=>int, 'quantidade'=>int,
- *          'adicionais'=>[nomes], 'observacao'=>?string], ...]]
- */
-function criar_pedido(int $mesaId, array $dados, string $origem, ?int $funcionarioId): array
-{
-    $itens = $dados['itens'] ?? null;
-    if (!is_array($itens) || $itens !== array_values($itens) || count($itens) === 0) {
-        falhar(422, 'O pedido precisa ter pelo menos um item.');
+function stringVal(mixed $value, string $label, bool $empty = false, int $max = 200): string {
+    if (!is_string($value)) stop(400, "Confira o campo $label.");
+    $value = trim($value);
+    if ((!$empty && $value === '') || preg_match_all('/./us', $value) > $max) stop(400, "Confira o campo $label.");
+    return $value;
+}
+function integer(mixed $value, string $label, int $min = 0, int $max = 100000000): int {
+    if (!is_int($value) || $value < $min || $value > $max) stop(400, "Confira o campo $label.");
+    return $value;
+}
+function strings(mixed $values, string $label): array {
+    if (!is_array($values) || count($values) > 30) stop(400, "Confira o campo $label.");
+    return array_values(array_unique(array_map(fn($value) => stringVal($value, $label), $values)));
+}
+function imageUrl(mixed $value): string {
+    $url = stringVal($value,'imagem',true,2000);
+    if ($url && !preg_match('~^(https?://|/assets/menu/[a-z0-9-]+\.(png|webp)$)~D', $url)) {
+        stop(400, 'Informe uma URL HTTP ou HTTPS para a imagem.');
     }
-    if (count($itens) > 40) {
-        falhar(422, 'Itens demais em um único pedido.');
+    return $url;
+}
+function nowIso(): string {
+    return (new DateTimeImmutable('now',new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d\TH:i:s.vP');
+}
+function tableName(PDO $db, mixed $value, bool $acceptToken = false): string {
+    $name = stringVal($value,'mesa',false,64);
+    if (strtolower($name) === 'balcão/retirada') return 'Balcão/Retirada';
+    if ($acceptToken && preg_match('/^[a-f0-9]{30,32}$/iD',$name)) {
+        $legacy = one($db,'SELECT numero FROM mesas WHERE qr_token=?',$name);
+        if (!$legacy) stop(400,'QR Code de mesa inválido.');
+        $name = (string) $legacy['numero'];
     }
-
-    $observacaoPedido = texto_opcional($dados['observacao'] ?? null, 255, 'observação do pedido');
-
-    // 1) Quais produtos foram pedidos?
-    $ids = [];
-    foreach ($itens as $item) {
-        if (!is_array($item)) {
-            falhar(422, 'Item inválido.');
-        }
-        $id = filter_var($item['produto_id'] ?? null, FILTER_VALIDATE_INT);
-        if ($id === false || $id < 1) {
-            falhar(422, 'Produto inválido.');
-        }
-        $ids[$id] = true;
+    if (!preg_match('/^[0-9]{1,10}$/D',$name) || (int) $name < 1) stop(400,'Informe uma mesa válida.');
+    return str_pad((string)(int)$name, 2, '0', STR_PAD_LEFT);
+}
+function account(PDO $db, string $role = 'staff'): array {
+    $user = one($db,'SELECT id,name,email,role,active FROM users WHERE id=? AND active=1',$_SESSION['uid'] ?? 0);
+    if (!$user) stop(401,'Entre com sua conta da equipe.');
+    if ($role === 'admin' && $user['role'] !== 'admin') stop(403,'Acesso reservado à administração.');
+    return $user;
+}
+function withTransaction(PDO $db, bool $write, callable $handler): mixed {
+    $lock = null;
+    if ($write) {
+        // Serializa operações que leem e alteram a mesma comanda ou caixa, mesmo de celulares diferentes.
+        $database = one($db,'SELECT DATABASE() AS name')['name'];
+        $lock = 'pedeaqui:' . sha1($database);
+        if ((int) one($db,'SELECT GET_LOCK(?,8) AS ok',$lock)['ok'] !== 1) stop(409,'Sistema ocupado. Tente novamente.');
     }
-    $ids = array_keys($ids);
-
-    // 2) Busca no banco só os que estão disponíveis (preço e opções vêm daqui).
-    $marcadores = implode(',', array_fill(0, count($ids), '?'));
-    $st = pdo()->prepare("SELECT id, nome, preco, opcoes FROM produtos WHERE disponivel = 1 AND id IN ($marcadores)");
-    $st->execute($ids);
-    $produtos = [];
-    foreach ($st->fetchAll() as $p) {
-        $produtos[(int) $p['id']] = $p;
-    }
-
-    // 3) Valida cada item e calcula o preço unitário (produto + adicionais).
-    $linhas = [];
-    foreach ($itens as $item) {
-        $produtoId = (int) $item['produto_id'];
-        if (!isset($produtos[$produtoId])) {
-            falhar(422, 'Um dos produtos não está mais disponível.');
-        }
-        $produto = $produtos[$produtoId];
-
-        $quantidade = filter_var($item['quantidade'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 99]]);
-        if ($quantidade === false) {
-            falhar(422, 'Quantidade inválida (use de 1 a 99).');
-        }
-
-        $opcoes = json_decode((string) ($produto['opcoes'] ?? '[]'), true);
-        $tabelaAdicionais = [];
-        if (is_array($opcoes)) {
-            foreach ($opcoes as $opcao) {
-                if (is_array($opcao) && isset($opcao['nome'])) {
-                    $tabelaAdicionais[(string) $opcao['nome']] = centavos($opcao['adicional'] ?? 0);
-                }
-            }
-        }
-
-        $escolhidas = $item['adicionais'] ?? [];
-        if (!is_array($escolhidas) || count($escolhidas) > 20) {
-            falhar(422, 'Adicionais inválidos.');
-        }
-        $nomes = [];
-        $extra = 0;
-        foreach ($escolhidas as $nome) {
-            if (!is_string($nome) || !array_key_exists($nome, $tabelaAdicionais)) {
-                falhar(422, 'Adicional inválido para "' . $produto['nome'] . '".');
-            }
-            if (in_array($nome, $nomes, true)) {
-                continue;
-            }
-            $nomes[] = $nome;
-            $extra += $tabelaAdicionais[$nome];
-        }
-
-        $unitario = centavos($produto['preco']) + $extra;
-        $linhas[] = [
-            'produto_id'     => $produtoId,
-            'quantidade'     => $quantidade,
-            'preco_unitario' => number_format($unitario / 100, 2, '.', ''),
-            'personalizacao' => $nomes ? json_encode($nomes, JSON_UNESCAPED_UNICODE) : null,
-            'observacao'     => texto_opcional($item['observacao'] ?? null, 200, 'observação do item'),
-            'subtotal'       => $unitario * $quantidade,
-        ];
-    }
-
-    // 4) Grava tudo numa transação.
-    $pdo = pdo();
-    $pdo->beginTransaction();
     try {
-        $pdo->prepare('INSERT INTO pedidos (mesa_id, funcionario_id, observacao, origem) VALUES (?, ?, ?, ?)')
-            ->execute([$mesaId, $funcionarioId, $observacaoPedido, $origem]);
-        $pedidoId = (int) $pdo->lastInsertId();
-
-        $inserir = $pdo->prepare(
-            'INSERT INTO itens_pedido (pedido_id, produto_id, quantidade, preco_unitario, personalizacao, observacao)
-             VALUES (?, ?, ?, ?, ?, ?)'
-        );
-        $totalCentavos = 0;
-        foreach ($linhas as $l) {
-            $inserir->execute([$pedidoId, $l['produto_id'], $l['quantidade'], $l['preco_unitario'], $l['personalizacao'], $l['observacao']]);
-            $totalCentavos += $l['subtotal'];
-        }
-        $pdo->commit();
-    } catch (Throwable $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        throw $e;
+        $db->beginTransaction();
+        $result = $handler();
+        $db->commit();
+        return $result;
+    } catch (Throwable $failure) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $failure;
+    } finally {
+        if ($lock !== null) stmt($db,'SELECT RELEASE_LOCK(?)',$lock);
     }
-
-    return ['id' => $pedidoId, 'status' => 'recebido', 'total' => $totalCentavos / 100];
 }
-
-/**
- * Itens de vários pedidos de uma vez (evita uma consulta por pedido).
- * Retorna [pedido_id => [item, item, ...]].
- */
-function itens_dos_pedidos(array $pedidoIds): array
-{
-    if (count($pedidoIds) === 0) {
-        return [];
-    }
-    $marcadores = implode(',', array_fill(0, count($pedidoIds), '?'));
-    $st = pdo()->prepare(
-        "SELECT i.pedido_id, i.quantidade, i.preco_unitario, i.personalizacao, i.observacao, pr.nome AS produto
-         FROM itens_pedido i
-         JOIN produtos pr ON pr.id = i.produto_id
-         WHERE i.pedido_id IN ($marcadores)
-         ORDER BY i.id"
+function decodedRows(array $result, string $field): array {
+    foreach ($result as &$row) $row[$field] = json_decode($row[$field], true, 512, JSON_THROW_ON_ERROR);
+    return $result;
+}
+function settings(PDO $db): array {
+    $result = one($db,'SELECT name,logo,service,methods,prep_minutes,delivery_config FROM settings WHERE id=1');
+    if (!$result) stop(503,'Importe os scripts da pasta banco.');
+    $result['methods'] = json_decode($result['methods'],true,512,JSON_THROW_ON_ERROR);
+    $result['delivery_config'] = array_replace(
+        ['whatsapp'=>'','fee'=>0,'minimum'=>0,'open'=>false,'hours'=>''],
+        json_decode($result['delivery_config'] ?? 'null',true,512,JSON_THROW_ON_ERROR) ?? []
     );
-    $st->execute(array_values($pedidoIds));
-
-    $porPedido = [];
-    foreach ($st->fetchAll() as $linha) {
-        $personalizacao = json_decode((string) ($linha['personalizacao'] ?? ''), true);
-        $porPedido[(int) $linha['pedido_id']][] = [
-            'produto'        => $linha['produto'],
-            'quantidade'     => (int) $linha['quantidade'],
-            'preco_unitario' => (float) $linha['preco_unitario'],
-            'personalizacao' => is_array($personalizacao) ? array_values($personalizacao) : [],
-            'observacao'     => $linha['observacao'],
-        ];
-    }
-    return $porPedido;
+    return $result;
 }
-
-function total_dos_itens(array $itens): float
-{
-    $centavos = 0;
-    foreach ($itens as $item) {
-        $centavos += centavos($item['preco_unitario']) * $item['quantidade'];
-    }
-    return $centavos / 100;
+function products(PDO $db, bool $public): array {
+    $sql = 'SELECT p.*,c.name AS category_name FROM products p JOIN categories c ON c.id=p.category'
+        . ($public ? ' WHERE p.active=1 AND c.active=1' : '') . ' ORDER BY c.position,c.id,p.position,p.id';
+    return decodedRows(rows($db,$sql),'extras');
+}
+function menu(PDO $db): array {
+    return ['settings'=>settings($db), 'categories'=>rows($db,'SELECT * FROM categories WHERE active=1 ORDER BY position,id'),
+        'products'=>products($db,true)];
 }
